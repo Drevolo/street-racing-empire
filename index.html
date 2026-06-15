@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Street Racing Empire</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div style="display:flex;align-items:center;gap:10px">
+      <h1>STREET RACING EMPIRE</h1>
+      <span id="careerName" title="Trocar carreira">👤</span>
+      <span id="devBtn" title="Configurações de Desenvolvedor" style="font-size:12px;cursor:pointer;color:#444;padding:2px 6px;border-radius:4px;transition:all .2s;margin-left:auto">⚙️</span>
+      <span id="wheelBtn" title="Editor de Rodas" style="font-size:12px;cursor:pointer;color:#444;padding:2px 6px;border-radius:4px;transition:all .2s">🛞</span>
+    </div>
+    <div class="stats">
+      <span class="money">$<span id="moneyDisplay">10,000</span></span>
+      <span class="car-count">Carros: <span id="carCount">0</span></span>
+      <span class="wins-losses"><span id="winsDisplay">0</span>V / <span id="lossesDisplay">0</span>D</span>
+      <span class="reputation" title="Reputação">🏆 <span id="repDisplay">0</span> (<span id="rankDisplay">Novato</span>)</span>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" data-tab="garage">GARAGEM</button>
+    <button data-tab="shop">LOJA</button>
+    <button data-tab="mods">OFICINA</button>
+    <button data-tab="race">CORRIDA</button>
+  </nav>
+
+  <div id="content">
+    <div class="tab active" id="tab-garage">
+      <h2>Garagem</h2>
+      <div id="garageContent"></div>
+    </div>
+
+    <div class="tab" id="tab-shop">
+      <h2>Loja de Carros</h2>
+      <div id="shopContent"></div>
+    </div>
+
+    <div class="tab" id="tab-mods">
+      <h2>Oficina Mecânica</h2>
+      <div id="modsContent"></div>
+    </div>
+
+    <div class="tab" id="tab-race">
+      <canvas id="raceCanvas" width="960" height="500"></canvas>
+      <div id="raceContent"></div>
+      <div class="race-status" id="raceStatus"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="resultModal">
+  <div class="modal">
+    <h2 id="modalTitle">Resultado</h2>
+    <p id="modalText">...</p>
+    <div class="btn-group">
+      <button class="modal-btn primary" id="modalBtn">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="careerScreen" class="hidden">
+  <div class="career-container">
+    <div class="logo">🏁 STREET RACING EMPIRE</div>
+    <p class="sub">Selecione ou crie uma carreira</p>
+    <div id="careerGrid" class="career-grid"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="nameModal">
+  <div class="modal">
+    <h2>Nova Carreira</h2>
+    <p>Digite o nome do piloto:</p>
+    <input type="text" id="nameInput" placeholder="Ex: Gabriel" maxlength="20" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2a2a4a;background:#0a0a12;color:#fff;font-size:15px;margin:10px 0;text-align:center;outline:none">
+    <div class="btn-group">
+      <button class="modal-btn" id="nameCancel" style="background:#333;color:#fff">Cancelar</button>
+      <button class="modal-btn primary" id="nameConfirm">Criar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="devModal">
+  <div class="modal" style="max-width:520px">
+    <h2>🔧 Desenvolvedor</h2>
+    <p style="margin-bottom:16px">Posicionamento dos elementos na tela de corrida</p>
+    <div style="text-align:left;max-height:400px;overflow-y:auto">
+      <div style="border-bottom:1px solid #2a2a4a;padding-bottom:12px;margin-bottom:12px">
+        <div style="margin-bottom:8px;color:#888;font-size:12px">Ajuste fino (deslocamento em pixels)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+          <div><label style="color:#888">Tacômetro X</label><input type="number" id="devTachX" class="dev-input"></div>
+          <div><label style="color:#888">Tacômetro Y</label><input type="number" id="devTachY" class="dev-input"></div>
+          <div><label style="color:#888">Velocímetro X</label><input type="number" id="devSpeedoX" class="dev-input"></div>
+          <div><label style="color:#888">Velocímetro Y</label><input type="number" id="devSpeedoY" class="dev-input"></div>
+          <div><label style="color:#888">Shift Light X</label><input type="number" id="devShiftX" class="dev-input"></div>
+          <div><label style="color:#888">Shift Light Y</label><input type="number" id="devShiftY" class="dev-input"></div>
+          <div><label style="color:#888">Boost Gauge X</label><input type="number" id="devBoostX" class="dev-input"></div>
+          <div><label style="color:#888">Boost Gauge Y</label><input type="number" id="devBoostY" class="dev-input"></div>
+          <div><label style="color:#888">Indicador Marcha X</label><input type="number" id="devGearX" class="dev-input"></div>
+          <div><label style="color:#888">Indicador Marcha Y</label><input type="number" id="devGearY" class="dev-input"></div>
+          <div><label style="color:#888">PSI Boost X</label><input type="number" id="devPsiX" class="dev-input"></div>
+          <div><label style="color:#888">PSI Boost Y</label><input type="number" id="devPsiY" class="dev-input"></div>
+        </div>
+      </div>
+      <div>
+        <div style="margin-bottom:4px;color:#888;font-size:12px">Rodas (posição em % da imagem)</div>
+        <div id="devWheelCarLabel" style="color:#f9a825;font-size:12px;margin-bottom:8px"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+          <div><label style="color:#888">Roda Dianteira X%</label><input type="number" id="devWheelFx" class="dev-input" step="0.1"></div>
+          <div><label style="color:#888">Roda Dianteira Y%</label><input type="number" id="devWheelFy" class="dev-input" step="0.1"></div>
+          <div><label style="color:#888">Roda Traseira X%</label><input type="number" id="devWheelRx" class="dev-input" step="0.1"></div>
+          <div><label style="color:#888">Roda Traseira Y%</label><input type="number" id="devWheelRy" class="dev-input" step="0.1"></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="modal-btn primary" id="devSave">Salvar</button>
+      <button class="modal-btn" id="devClose" style="background:#333;color:#fff">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="wheelModal">
+  <div class="modal" style="max-width:620px">
+    <h2>🛞 Editor de Rodas</h2>
+    <p style="margin-bottom:16px;color:#888;font-size:13px">Posicione as rodas visualmente arrastando no canvas ou ajuste os sliders</p>
+    <div style="text-align:left;max-height:480px;overflow-y:auto">
+      <div style="margin-bottom:8px;font-size:13px;display:flex;align-items:center;gap:8px">
+        <label style="color:#f9a825">Carro:</label>
+        <select id="wheelCarSelect" style="flex:1;background:#0a0a12;color:#fff;border:1px solid #2a2a4a;border-radius:6px;padding:4px 8px;font-size:13px"></select>
+      </div>
+      <canvas id="wheelCanvas" width="580" height="280" style="background:#0a0a12;border-radius:8px;border:1px solid #2a2a4a;width:100%;cursor:grab;touch-action:none"></canvas>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:13px">
+        <div>
+          <label style="color:#ff6b35">Dianteira X% <span id="wheelFxVal">78</span></label>
+          <input type="range" id="wheelFx" min="0" max="100" step="0.5" value="78" style="width:100%">
+        </div>
+        <div>
+          <label style="color:#ff6b35">Dianteira Y% <span id="wheelFyVal">70</span></label>
+          <input type="range" id="wheelFy" min="0" max="100" step="0.5" value="70" style="width:100%">
+        </div>
+        <div>
+          <label style="color:#4fc3f7">Traseira X% <span id="wheelRxVal">32</span></label>
+          <input type="range" id="wheelRx" min="0" max="100" step="0.5" value="32" style="width:100%">
+        </div>
+        <div>
+          <label style="color:#4fc3f7">Traseira Y% <span id="wheelRyVal">70</span></label>
+          <input type="range" id="wheelRy" min="0" max="100" step="0.5" value="70" style="width:100%">
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:16px;align-items:center;font-size:13px">
+        <div style="flex:1">
+          <label style="color:#888">Tamanho da roda (%) <span id="wheelSizeVal">18</span></label>
+          <input type="range" id="wheelSize" min="5" max="35" step="0.5" value="18" style="width:100%">
+        </div>
+        <div style="color:#666;font-size:12px">
+          Distância entre eixos: <span id="wheelDistLabel">46%</span>
+        </div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="modal-btn primary" id="wheelSave">Salvar</button>
+      <button class="modal-btn" id="wheelClose" style="background:#333;color:#fff">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+<script src="js/race.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
