@@ -24,6 +24,17 @@ function updateHeader() {
   document.getElementById('rankDisplay').textContent = getRank(game.reputation);
 }
 
+function setBoostLevel(carId, bar) {
+  const owned = getOwnedCar(carId);
+  if (!owned) return;
+  owned.boostLevel = Math.round(bar * 10) / 10;
+  if (owned.turboHealth == null && hasForcedInduction(owned, getCarById(carId))) {
+    owned.turboHealth = 100;
+  }
+  saveGame();
+  renderAll();
+}
+
 function renderGarage() {
   const el = document.getElementById('garageContent');
   if (game.ownedCars.length === 0) {
@@ -53,7 +64,7 @@ function renderGarage() {
         <span>Peso <span class="val">${stats.weight}kg</span></span>
         <span>Drivetrain <span class="val">${car.drivetrain}</span></span>
         <span>Motor <span class="val">${car.engine}</span></span>
-        <span>Handling <span class="val">${stats.handling}%</span></span>
+        <span>Grip <span class="val">${stats.handling}%</span></span>
         <span>Torque <span class="val">${Math.round(stats.torque * 1.35582)}Nm</span></span>
       </div>
       <div style="margin:6px 0 4px">
@@ -65,6 +76,16 @@ function renderGarage() {
           <div style="height:100%;width:${owned.engineHealth || 100}%;border-radius:4px;background:${(owned.engineHealth || 100) > 50 ? '#4caf50' : (owned.engineHealth || 100) > 25 ? '#ff9800' : '#f44336'}"></div>
         </div>
       </div>
+      ${owned.turboHealth != null ? `
+      <div style="margin:2px 0 4px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:2px">
+          <span>Turbina</span>
+          <span>${owned.turboHealth}%</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.4);border-radius:4px;height:6px;overflow:hidden">
+          <div style="height:100%;width:${owned.turboHealth}%;border-radius:4px;background:${owned.turboHealth > 50 ? '#4fc3f7' : owned.turboHealth > 25 ? '#ff9800' : '#f44336'}"></div>
+        </div>
+      </div>` : ''}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
         <span class="car-value">$${fmt(sellPrice)}</span>
         <div>
@@ -85,7 +106,7 @@ function renderShop() {
     const owned = !!getOwnedCar(car.id);
     const canBuy = game.money >= car.price && !owned;
     const defaultMods = { mods: {} };
-    for (const cat of Object.keys(MODS)) defaultMods.mods[cat] = MODS[cat].items[0].id;
+    for (const cat of MODS_ORDER) defaultMods.mods[cat] = MODS[cat].items[0].id;
     const thumb = generateCarThumbnail(car, defaultMods);
     html += `<div class="shop-card">
       <img src="${thumb}" alt="${car.name}" style="width:100%;height:210px;object-fit:contain;border-radius:6px;margin-bottom:8px;background:rgba(0,0,0,0.3)">
@@ -98,7 +119,7 @@ function renderShop() {
         <div><span>Peso</span><span>${car.weight}kg</span></div>
         <div><span>Tração</span><span>${car.drivetrain}</span></div>
         <div><span>Top Speed</span><span>${car.topSpeed}km/h</span></div>
-        <div><span>Handling</span><span>${car.handling}%</span></div>
+        <div><span>Grip</span><span>${car.handling}%</span></div>
         <div><span>Limite</span><span>${car.maxRpm || 8000}RPM</span></div>
         <div><span>Aspiração</span><span>${car.aspiration}</span></div>
       </div>
@@ -130,28 +151,43 @@ function renderMods() {
   const thumb = carPower(car).hp > 0 ? generateCarThumbnail(car, owned) : '';
   const sub = game.modsSubTab || 'mods';
 
+  const pressure = getTurboPressure(owned, car);
+  const resistance = getEffectiveResistance(owned, car);
+
   let html = `<div style="background:linear-gradient(135deg,${car.color}22,${car.color}11);border:1px solid ${car.color}44;border-radius:10px;padding:14px;margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <div><strong style="font-size:16px">${car.name}</strong> <span style="color:#888;font-size:13px">${car.year}</span></div>
       <div style="display:flex;gap:16px;font-size:13px">
         <span style="color:#ff5252">${stats.hp}hp</span>
-        <span style="color:#4fc3f7">Handling ${stats.handling}%</span>
+        <span style="color:#4fc3f7">Grip ${stats.handling}%</span>
         <span style="color:#aaa">${stats.weight}kg</span>
         <span style="color:#ffd700">${Math.round(stats.torque * 1.35582)}Nm</span>
         <span style="color:#f9a825">${(()=>{const l=getCarRpmLimits(car);return l.maxRpm+'RPM'})()}</span>
+        ${pressure > 0 ? `<span style="color:#4fc3f7">${pressure.toFixed(1)}BAR</span>` : ''}
+        <span style="color:${resistance > 0 ? '#81c784' : '#ff5252'}">Resist ${resistance}%</span>
       </div>
     </div>
     <img src="${thumb}" alt="${car.name}" style="width:100%;height:240px;object-fit:contain;margin-top:8px;border-radius:4px;background:rgba(0,0,0,0.2)">
     <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;font-size:11px">
-      ${modVis.rimType !== 'stock' ? `<span style="background:#2a2a4a;padding:2px 8px;border-radius:4px;color:#4fc3f7">Rodas: ${modVis.rimType}</span>` : ''}
+      ${modVis.rimType !== 'stock' ? `<span style="background:#2a2a4a;padding:2px 8px;border-radius:4px;color:#4fc3f7">Pneus: upgrade</span>` : ''}
       ${modVis.hasSpoiler ? '<span style="background:#2a2a4a;padding:2px 8px;border-radius:4px;color:#ffd700">Asa traseira</span>' : ''}
       ${modVis.hasExhaust ? '<span style="background:#2a2a4a;padding:2px 8px;border-radius:4px;color:#aaa">Escapamento esportivo</span>' : ''}
       ${modVis.lowered ? '<span style="background:#2a2a4a;padding:2px 8px;border-radius:4px;color:#e040fb">Suspensão rebaixada</span>' : ''}
-      ${modVis.hasNOS ? '<span style="background:#2a2a4a;padding:2px 8px;border-radius:4px;color:#00e676">NOS instalado</span>' : ''}
+      ${owned.mods.perifericos_intercooler === 'intercooler' ? '<span style="background:#2a2a4a;padding:2px 8px;border-radius:4px;color:#00e676">Intercooler</span>' : ''}
+      ${owned.mods.perifericos_bbg && owned.mods.perifericos_bbg !== 'bbg_stock' ? '<span style="background:#2a2a4a;padding:2px 8px;border-radius:4px;color:#ff1744">BBG</span>' : ''}
     </div>
+    ${hasForcedInduction(owned, car) ? `
+    <div style="margin-top:8px;padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:#aaa">Boost:</span>
+        <span style="font-size:13px;color:${owned.turboHealth != null && owned.turboHealth <= 0 ? '#f44336' : '#4fc3f7'};font-weight:700">${pressure.toFixed(1)} BAR${owned.turboHealth != null && owned.turboHealth <= 0 ? ' (TURBINA QUEBRADA)' : ''}</span>
+      </div>
+      ${(()=>{const src=getTurboSource(owned,car);const maxV=src?src.turboBar*2+1:3;const curBoost=owned.boostLevel!=null?owned.boostLevel:(src?src.turboBar:0);const hasECU=owned.mods.perifericos_ecu&&owned.mods.perifericos_ecu!=='ecu_stock';if(hasECU)return`<input type="range" min="0" max="${maxV}" step="0.1" value="${curBoost}"
+        oninput="setBoostLevel('${car.id}',parseFloat(this.value))"
+        style="width:100%;margin:4px 0;accent-color:#ff6b35">`;return`<div style="font-size:11px;color:#888;margin:4px 0">requer ECU preparada (Flash Tune+) para ajustar boost</div>`})()}
+    </div>` : ''}
   </div>`;
 
-  // Sub-tab navigation (same style as main nav)
   html += `<div style="display:flex;gap:4px;margin-bottom:16px;background:#12121e;border-radius:10px;padding:4px;border:1px solid #1e1e3a">
     <button style="flex:1;padding:10px 8px;border:none;background:transparent;${sub === 'mods' ? 'background:linear-gradient(135deg,#ff6b35,#e65100);color:#fff;box-shadow:0 2px 10px rgba(255,107,53,.3);border-radius:8px;font-weight:600;font-size:13px;cursor:pointer' : 'color:#666;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;transition:all .2s'}"
       onclick="switchModsSubTab('mods')">MODIFICAÇÕES</button>
@@ -161,62 +197,101 @@ function renderMods() {
 
   if (sub === 'mods') {
     html += '<div class="mods-container">';
-    let col1 = '', col2 = '';
-    const cats = Object.keys(MODS);
-    const half = Math.ceil(cats.length / 2);
 
-    for (let i = 0; i < cats.length; i++) {
-      const cat = cats[i];
-      const modGroup = MODS[cat];
-      const currentModId = owned.mods[cat];
-      const currentMod = modGroup.items.find(m => m.id === currentModId);
+    for (const groupKey of Object.keys(MODS_GROUPS)) {
+      const group = MODS_GROUPS[groupKey];
+      html += `<div class="mods-group"><h2 style="color:#ff6b35;font-size:15px;margin:12px 0 6px;border-bottom:1px solid #2a2a4a;padding-bottom:4px">${group.label}</h2>`;
+      let col1 = '', col2 = '';
+      const subs = group.subs;
+      const half = Math.ceil(subs.length / 2);
+      let idx = 0;
 
-      let section = `<div class="mod-category"><h3>${modGroup.label}</h3><div class="mods-list">`;
+      for (const subKey of subs) {
+        const prefix = groupKey === 'motor' ? 'motor' : 'perifericos';
+        const cats = MODS_ORDER.filter(c => c.startsWith(prefix + '_' + subKey));
+        for (const cat of cats) {
+          const modGroup = MODS[cat];
+          const currentModId = owned.mods[cat];
+          if (!modGroup) continue;
 
-      for (const mod of modGroup.items) {
-        const isEquipped = owned.mods[cat] === mod.id;
-        const isOwned = owned.purchasedMods && owned.purchasedMods[mod.id];
-        const canAfford = game.money >= mod.cost;
-        const isUpgrade = !isEquipped;
-        const hasReq = meetsRequirement(owned, mod.requires);
-        const canInstall = !isEquipped && hasReq && (isOwned || canAfford);
-        const statsText = [];
-        if (mod.hp > 0) {
-          statsText.push(`<span class="stat-hp">+${mod.hp}hp</span>`);
-          const tGain = Math.round(car.torque * (mod.hp / car.hp) * 1.35582);
-          if (tGain > 0) statsText.push(`<span style="color:#ffd700">+${tGain}Nm</span>`);
-        } else if (mod.hp < 0) {
-          statsText.push(`<span class="stat-hp">${mod.hp}hp</span>`);
+          let section = `<div class="mod-category"><h3>${modGroup.label}</h3><div class="mods-list">`;
+
+          for (const mod of modGroup.items) {
+            const isEquipped = owned.mods[cat] === mod.id;
+            const isOwned = owned.purchasedMods && owned.purchasedMods[mod.id];
+            const canAfford = game.money >= mod.cost;
+            const hasReq = meetsRequirement(owned, mod.requires);
+            const hasAspReq = mod.requiresAspiration ? car.aspiration === mod.requiresAspiration : true;
+            const hasECUReq = mod.requiresECU ? hasPiggyback(owned) : true;
+            const canInstall = !isEquipped && hasReq && hasAspReq && hasECUReq && (isOwned || canAfford);
+            const statsText = [];
+
+            if (mod.hp > 0) statsText.push(`<span class="stat-hp">+${mod.hp}hp</span>`);
+            else if (mod.hp < 0) statsText.push(`<span class="stat-hp">${mod.hp}hp</span>`);
+            if (mod.handling > 0) statsText.push(`<span class="stat-handling">+${mod.handling}%</span>`);
+            else if (mod.handling < 0) statsText.push(`<span class="stat-handling">${mod.handling}%</span>`);
+            if (mod.weightReduction) statsText.push(`<span class="stat-weight">-${mod.weightReduction}kg</span>`);
+            if (mod.rpmBonus > 0) statsText.push(`<span style="color:#f9a825">+${mod.rpmBonus}RPM</span>`);
+            else if (mod.rpmBonus < 0) statsText.push(`<span style="color:#ff5252">${mod.rpmBonus}RPM</span>`);
+            if (mod.resistance > 0) statsText.push(`<span style="color:#81c784">+${mod.resistance}%RES</span>`);
+            else if (mod.resistance < 0) statsText.push(`<span style="color:#ff5252">${mod.resistance}%RES</span>`);
+            if (mod.turboBar > 0) {
+              statsText.push(`<span style="color:#4fc3f7">${mod.turboBar}BAR</span>`);
+              const mult = getTurboMultiplier(owned);
+              const stockBar = car.aspiration === 'Turbo' ? 0.8 : 0;
+              const effBar = Math.max(0, mod.turboBar - stockBar);
+              const turboHP = Math.round(car.hp * effBar * (mult - 1));
+              statsText.push(`<span class="stat-hp">+${turboHP}hp</span>`);
+            }
+            if (mod.turboStartRPM > 0) statsText.push(`<span style="color:#aaa">${mod.turboStartRPM}RPM</span>`);
+            if (mod.isIntercooler) statsText.push(`<span style="color:#00e676">2× Turbo</span>`);
+            if (mod.maxBar != null && mod.maxBar > 0) statsText.push(`<span style="color:#4fc3f7">Max ${mod.maxBar}BAR</span>`);
+            if (mod.unlocksSpeed) statsText.push(`<span style="color:#ffd700">Libera velocidade</span>`);
+            if (mod.turboBoostBonus > 0) statsText.push(`<span style="color:#4fc3f7">+${mod.turboBoostBonus}BAR</span>`);
+            if (mod.unlocksTuning) statsText.push(`<span style="color:#ffd700">Libera Tuning</span>`);
+            if (mod.bbg && mod.bbgMaxBar > 0) statsText.push(`<span style="color:#ff6b35">Boost by Gear (max ${mod.bbgMaxBar.toFixed(1)}BAR)</span>`);
+            if (mod.shiftDelay != null) {
+              const save = (mod.shiftSaving ?? (0.5 - mod.shiftDelay)).toFixed(2);
+              if (save > 0) statsText.push(`<span style="color:#4caf50">-${save}s</span>`);
+            }
+            if (mod.gearMult && mod.gearMult < 1) statsText.push(`<span style="color:#f9a825">-${Math.round((1-mod.gearMult)*100)}% marchas</span>`);
+            if (mod.aspirationBonus) {
+              if (mod.aspirationBonus.NA) statsText.push(`<span style="color:#4fc3f7">NA: ${mod.aspirationBonus.NA > 0 ? '+' : ''}${mod.aspirationBonus.NA}hp</span>`);
+              if (mod.aspirationBonus.Turbo) statsText.push(`<span style="color:#ff5252">Turbo: ${mod.aspirationBonus.Turbo > 0 ? '+' : ''}${mod.aspirationBonus.Turbo}hp</span>`);
+            }
+
+            let blockReason = '';
+            if (!hasReq && mod.requires) {
+              const [reqCat, reqId] = mod.requires.split(':');
+              const reqMod = MODS[reqCat]?.items.find(m => m.id === reqId);
+              blockReason = reqMod ? `⚠ requer ${reqMod.name}` : '⚠ requer upgrade anterior';
+            } else if (!hasReq) blockReason = '⚠ requer upgrade anterior';
+            else if (!hasAspReq) blockReason = '⚠ requer motor aspirado';
+            else if (!hasECUReq) blockReason = '⚠ requer ECU (PiggyBack ou Standalone)';
+
+            section += `<div class="mod-item ${isEquipped ? 'equipped' : ''}">
+              <div class="mod-info">
+                <div class="mod-name">${mod.name} ${isEquipped ? '✓' : ''}</div>
+                ${statsText.length ? `<div class="mod-stats">${statsText.join('')}</div>` : ''}
+                ${blockReason && !isEquipped ? `<div style="font-size:10px;color:#ff9800;margin-top:2px">${blockReason}</div>` : ''}
+              </div>
+              <span class="mod-price">${mod.cost === 0 ? 'Grátis' : '$' + fmt(mod.cost)}</span>
+              <button class="mod-btn ${isEquipped ? 'equipped' : ''}" ${!canInstall ? 'disabled' : ''}
+                onclick="installMod('${car.id}','${cat}','${mod.id}')">
+                ${isEquipped ? 'INSTALADO' : blockReason ? 'BLOQUEADO' : isOwned ? 'INSTALAR' : canAfford ? 'COMPRAR' : `$${fmt(mod.cost - game.money)}`}
+              </button>
+            </div>`;
+          }
+
+          section += '</div></div>';
+          if (idx < half) col1 += section;
+          else col2 += section;
+          idx++;
         }
-        if (mod.handling > 0) statsText.push(`<span class="stat-handling">+${mod.handling}%</span>`);
-        else if (mod.handling < 0) statsText.push(`<span class="stat-handling">${mod.handling}%</span>`);
-        if (mod.weightReduction) statsText.push(`<span class="stat-weight">-${mod.weightReduction}kg</span>`);
-        if (mod.rpmBonus) statsText.push(`<span style="color:#f9a825">+${mod.rpmBonus}RPM</span>`);
-        if (mod.shiftDelay != null) {
-          const diff = (mod.shiftDelay - 50) / 60;
-          if (diff < 0) statsText.push(`<span style="color:#4caf50">${diff.toFixed(2)}s</span>`);
-        }
-
-        section += `<div class="mod-item ${isEquipped ? 'equipped' : ''}">
-          <div class="mod-info">
-            <div class="mod-name">${mod.name} ${isEquipped ? '✓' : ''}</div>
-            ${statsText.length ? `<div class="mod-stats">${statsText.join('')}</div>` : ''}
-            ${!hasReq && !isEquipped ? `<div style="font-size:10px;color:#ff9800;margin-top:2px">⚠ Requer: Motor Stage 1</div>` : ''}
-          </div>
-          <span class="mod-price">${mod.cost === 0 ? 'Grátis' : '$' + fmt(mod.cost)}</span>
-          <button class="mod-btn ${isEquipped ? 'equipped' : ''}" ${!canInstall ? 'disabled' : ''}
-            onclick="installMod('${car.id}','${cat}','${mod.id}')">
-            ${isEquipped ? 'INSTALADO' : !hasReq ? 'BLOQUEADO' : isOwned ? 'INSTALAR' : canAfford ? 'COMPRAR' : `$${fmt(mod.cost - game.money)}`}
-          </button>
-        </div>`;
       }
-
-      section += '</div></div>';
-      if (i < half) col1 += section;
-      else col2 += section;
+      html += `<div>${col1}</div><div>${col2}</div>`;
+      html += '</div>';
     }
-
-    html += `<div>${col1}</div><div>${col2}</div>`;
     html += '</div>';
   } else {
     html += renderRevisaoContent(car, owned);
@@ -242,6 +317,10 @@ function renderRevisaoContent(car, owned) {
   const barColor = health > 50 ? '#4caf50' : health > 25 ? '#ff9800' : '#f44336';
   const statusText = health > 50 ? 'Bom estado' : health > 25 ? 'Danificado' : health <= 0 ? 'QUEBRADO' : 'Crítico';
 
+  const turboHealth = owned.turboHealth;
+  const hasTurbo = turboHealth != null && hasForcedInduction(owned, car);
+  const turboDamaged = hasTurbo ? 100 - turboHealth : 0;
+
   let html = `<div style="background:rgba(255,255,255,.02);border:1px solid #2a2a4a;border-radius:10px;padding:16px;margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
       <strong style="color:#4fc3f7;font-size:14px">🔧 Saúde do Motor</strong>
@@ -258,10 +337,8 @@ function renderRevisaoContent(car, owned) {
 
   if (damaged <= 0) {
     html += `<div style="background:rgba(76,175,80,.08);border:1px solid #4caf50;border-radius:8px;padding:12px;text-align:center;font-size:13px;color:#4caf50">✓ Motor em perfeito estado! Nenhum reparo necessário.</div>`;
-    return html;
-  }
-
-  html += `<div class="mods-container">
+  } else {
+    html += `<div class="mods-container">
     <div>
       <div class="mod-category"><h3>🔧 Reparo</h3><div class="mods-list">
         <div class="mod-item">
@@ -291,6 +368,68 @@ function renderRevisaoContent(car, owned) {
       </div></div>
     </div>
   </div>`;
+  }
+
+  // Turbo health section
+  if (hasTurbo) {
+    const turboMod = getTurboMod(owned) || getTurboSource(owned, car);
+    const tBarColor = turboHealth > 50 ? '#4caf50' : turboHealth > 25 ? '#ff9800' : '#f44336';
+    const tStatusText = turboHealth > 50 ? 'Bom estado' : turboHealth > 25 ? 'Danificada' : 'CRÍTICA';
+    const tCostPerPoint = Math.round(turboMod.cost / 250);
+    const tRepairCost = turboDamaged * tCostPerPoint;
+    const canTRepair = turboDamaged > 0 && game.money >= tRepairCost;
+    const tNewCost = turboMod.cost;
+    const canTNew = turboHealth < 100 && game.money >= tNewCost;
+
+    html += `<div style="background:rgba(255,255,255,.02);border:1px solid #2a2a4a;border-radius:10px;padding:16px;margin:16px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="color:#ff6b35;font-size:14px">⚙️ Saúde da Turbina</strong>
+        <span style="color:${tBarColor};font-weight:bold;font-size:14px">${turboHealth}%</span>
+      </div>
+      <div style="height:16px;background:#0a0a12;border-radius:8px;overflow:hidden;margin-bottom:4px">
+        <div style="height:100%;width:${turboHealth}%;background:${tBarColor};border-radius:8px;transition:width 0.3s"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:12px">
+        <span>Status: <strong style="color:${tBarColor}">${tStatusText}</strong></span>
+        <span>Taxa: <strong style="color:#aaa">R$${tCostPerPoint}/ponto</strong></span>
+      </div>`;
+
+    if (turboDamaged > 0 || turboHealth < 100) {
+      html += `<div class="mods-container" style="margin-top:8px">
+        <div>
+          <div class="mod-category"><h3>🔧 Reparo</h3><div class="mods-list">
+            <div class="mod-item">
+              <div class="mod-info">
+                <div class="mod-name">Reparar turbina (${turboDamaged} pontos)</div>
+                <div class="mod-stats">Recupera toda a saúde da turbina</div>
+              </div>
+              <span class="mod-price">R$${fmt(tRepairCost)}</span>
+              <button class="mod-btn" ${!canTRepair ? 'disabled' : ''} onclick="repairTurbo('${car.id}')">
+                ${canTRepair ? 'REPARAR' : game.money < tRepairCost ? 'FALTAM R$' + fmt(tRepairCost - game.money) : 'OK'}
+              </button>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="mod-category"><h3>🆕 Turbina Nova</h3><div class="mods-list">
+            <div class="mod-item">
+              <div class="mod-info">
+                <div class="mod-name">Turbina nova</div>
+                <div class="mod-stats">Substitui a turbina por uma nova</div>
+              </div>
+              <span class="mod-price">R$${fmt(tNewCost)}</span>
+              <button class="mod-btn" ${!canTNew ? 'disabled' : ''} onclick="newTurbo('${car.id}')">
+                ${canTNew ? 'TURBINA NOVA' : game.money < tNewCost ? 'FALTAM R$' + fmt(tNewCost - game.money) : 'OK'}
+              </button>
+            </div>
+          </div></div>
+        </div>
+      </div>`;
+    } else {
+      html += `<div style="background:rgba(76,175,80,.08);border:1px solid #4caf50;border-radius:8px;padding:12px;text-align:center;font-size:13px;color:#4caf50">✓ Turbina em perfeito estado!</div>`;
+    }
+    html += '</div>';
+  }
 
   return html;
 }
@@ -328,6 +467,40 @@ function newEngine(carId) {
   if (game.money < cost) return;
   game.money -= cost;
   owned.engineHealth = 100;
+  saveGame();
+  renderMods();
+  updateHeader();
+}
+
+function repairTurbo(carId) {
+  const car = CARS.find(c => c.id === carId);
+  const owned = getOwnedCar(carId);
+  if (!car || !owned || owned.turboHealth == null) return;
+  const damaged = 100 - owned.turboHealth;
+  if (damaged <= 0) return;
+  const turboMod = getTurboMod(owned) || getTurboSource(owned, car);
+  if (!turboMod) return;
+  const costPerPoint = Math.round(turboMod.cost / 250);
+  const cost = damaged * costPerPoint;
+  if (game.money < cost) return;
+  game.money -= cost;
+  owned.turboHealth = 100;
+  saveGame();
+  renderMods();
+  updateHeader();
+}
+
+function newTurbo(carId) {
+  const car = CARS.find(c => c.id === carId);
+  const owned = getOwnedCar(carId);
+  if (!car || !owned || owned.turboHealth == null) return;
+  if (owned.turboHealth >= 100) return;
+  const turboMod = getTurboMod(owned) || getTurboSource(owned, car);
+  if (!turboMod) return;
+  const cost = turboMod.cost;
+  if (game.money < cost) return;
+  game.money -= cost;
+  owned.turboHealth = 100;
   saveGame();
   renderMods();
   updateHeader();
@@ -383,6 +556,10 @@ function renderRace() {
 // === NAVIGATION ===
 document.querySelectorAll('nav button').forEach(btn => {
   btn.addEventListener('click', () => {
+    if (raceState.active && !raceState.finished && btn.dataset.tab !== 'race') {
+      alert('Corrida em andamento! Aguarde o término.');
+      return;
+    }
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -394,23 +571,14 @@ document.querySelectorAll('nav button').forEach(btn => {
 
 // Keyboard shortcut for racing
 document.addEventListener('keydown', (e) => {
+  if (isTyping(e)) return;
   if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
     e.preventDefault();
-    if (raceState.countdown === -1 && !raceState.reactionHit && raceState.active) {
-      raceState.reactionHit = true;
-      raceState.reactBonus = 1.2;
-      raceState.playerGear = 0;
-      raceState.playerRPM = IDLE_RPM;
-      document.getElementById('raceStatus').textContent = '⚡ REAÇÃO PERFEITA! +20% potência!';
-      document.getElementById('raceStatus').className = 'race-status';
-      setTimeout(() => {
-        if (raceState.active) {
-          document.getElementById('raceStatus').textContent = '🏁 CORRENDO... TROQUE AS MARCHAS!';
-          document.getElementById('raceStatus').className = 'race-status';
-          runRace();
-        }
-      }, 300);
-    } else if (raceState.active && raceState.started && raceState.shiftCooldown === 0) {
+    if (raceState.active && raceState.started && raceState.countdown >= 0) {
+      queimouLargada();
+    } else if (raceState.active && raceState.countdown === -1 && !raceState.reactionHit) {
+      doLaunch();
+    } else if (raceState.active && raceState.started && raceState.launchApplied && raceState.shiftCooldown === 0) {
       const car = getActiveCar();
       const maxGear = (car && car.gears ? car.gears.length : GEAR_RATIOS.length) - 1;
       if (raceState.playerGear < maxGear) {
@@ -419,7 +587,7 @@ document.addEventListener('keydown', (e) => {
         raceState.shiftStartRPM = shiftRPM;
         raceState.shiftTargetRPM = calcRPM(raceState.playerSpeed, raceState.playerGear, car);
         raceState.shiftCooldown = 10;
-        raceState.shiftPenalty = raceState.shiftDelay;
+        raceState.shiftPenalty = Math.round(raceState.shiftDelay);
         const limits = getCarRpmLimits(car);
         if (shiftRPM >= limits.shiftOptimal - 300 && shiftRPM <= limits.redline + 200) {
           raceState.reactBonus = Math.min(1.0, raceState.reactBonus + 0.02);
@@ -428,8 +596,14 @@ document.addEventListener('keydown', (e) => {
     }
   }
   if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
-    e.preventDefault();
-    if (raceState.active && raceState.started && raceState.shiftCooldown === 0) {
+    if (raceState.active && raceState.started && raceState.countdown >= 0) {
+      e.preventDefault();
+      queimouLargada();
+    } else if (raceState.active && raceState.countdown === -1 && !raceState.reactionHit) {
+      e.preventDefault();
+      doLaunch();
+    } else if (raceState.active && raceState.started && raceState.launchApplied && raceState.shiftCooldown === 0) {
+      e.preventDefault();
       const car = getActiveCar();
       if (raceState.playerGear > 0) {
         const gd = getGearData(car);
@@ -449,18 +623,41 @@ document.addEventListener('keydown', (e) => {
         raceState.shiftStartRPM = shiftRPM;
         raceState.shiftTargetRPM = calcRPM(raceState.playerSpeed, raceState.playerGear, car);
         raceState.shiftCooldown = 10;
-        raceState.shiftPenalty = raceState.shiftDelay;
+        raceState.shiftPenalty = Math.round(raceState.shiftDelay);
       }
     }
   }
 });
 
+function queimouLargada() {
+  if (!raceState.active) return;
+  if (raceState.countdownTimer) {
+    clearTimeout(raceState.countdownTimer);
+    raceState.countdownTimer = null;
+  }
+  document.getElementById('raceStatus').textContent = '🚦 QUEIMOU A LARGADA! CORRIDA REINICIADA!';
+  document.getElementById('raceStatus').className = 'race-status';
+  raceState.countdown = 3;
+  setTimeout(() => {
+    if (raceState.active) runCountdown();
+  }, 1000);
+}
+
+function isTyping(e) {
+  return e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable;
+}
+
 // Keyboard for tab switching
 document.addEventListener('keydown', (e) => {
+  if (isTyping(e)) return;
   if (e.key >= '1' && e.key <= '4') {
     const tabs = ['garage','shop','mods','race'];
     const idx = parseInt(e.key) - 1;
     if (idx < tabs.length) {
+      if (raceState.active && !raceState.finished && tabs[idx] !== 'race') {
+        alert('Corrida em andamento! Aguarde o término.');
+        return;
+      }
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       document.querySelector(`nav button[data-tab="${tabs[idx]}"]`).classList.add('active');
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -824,6 +1021,9 @@ if (wheelCanvas) {
   window.switchModsSubTab = switchModsSubTab;
   window.repairEngine = repairEngine;
   window.newEngine = newEngine;
+  window.repairTurbo = repairTurbo;
+  window.newTurbo = newTurbo;
+  window.setBoostLevel = setBoostLevel;
 
   // Preload car images and shift light images
   preloadCarImages();

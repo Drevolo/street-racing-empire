@@ -19,107 +19,173 @@
 
 ## Modificações
 
-### Motor
+### Motor > Cabeçote
 
-| ID | Nome | Custo | HP | Handling |
-|----|------|-------|----|----------|
-| engine_stock | Original | Grátis | 0 | 0 |
-| engine_stg1 | Stage 1 (Remap + Filtro) | $800 | +25 | 0 |
-| engine_stg2 | Stage 2 (Cabeçote + Comando) | $2.500 | +55 | 0 |
-| engine_stg3 | Stage 3 (Pistões + Bielas) | $5.000 | +90 | 0 |
-| engine_built | Built Motor (Bloco Total) | $10.000 | +140 | 0 |
+#### Retrabalho de Dutos
+| ID | Nome | Custo | HP | RPM |
+|----|------|-------|----|-----|
+| retrabalho_stock | Original | Grátis | 0 | 0 |
+| duto_polido | Duto Polido | $2.000 | +30 | 0 |
+| duto_refeito | Duto Refeito | $5.000 | +100 | 0 |
+| lump_port | Lump Port | $10.000 | +150 | +500 |
 
-### Indução Forçada
+#### Comandos
+| ID | Nome | Custo | HP | RPM |
+|----|------|-------|----|-----|
+| comando_stock | Original | Grátis | 0 | 0 |
+| comando_rua | Comando de Rua | $2.500 | +25 | +1.000 |
+| comando_esportivo | Comando Esportivo | $5.000 | +50 | +1.500 |
+| comando_corrida | Comando de Corrida | $12.000 | +150 | +2.000 |
 
-| ID | Nome | Custo | HP | Handling |
-|----|------|-------|----|----------|
-| ind_stock | Original | Grátis | 0 | 0 |
-| ind_cold | Cold Air Intake | $350 | +8 | 0 |
-| ind_single_turbo | Turbo Single (Garrett GT35) | $3.500 | +80 | 0 |
-| ind_twin_turbo | Twin-Turbo (Precision 6266) | $6.500 | +140 | -2 |
-| ind_super | Supercharger (Vortech V3) | $4.800 | +100 | -1 |
-| ind_big_turbo | Big Turbo (Garrett GT42) | $8.000 | +200 | -3 |
+### Motor > Cilindros
 
-### Escapamento
+#### Pistões
+| ID | Nome | Custo | HP | Resistência | Obs |
+|----|------|-------|----|-------------|-----|
+| pistao_stock | Original | Grátis | 0 | 0 | — |
+| pistao_forjado | Pistão Forjado | $4.000 | +20 | +15% | — |
+| pistao_dome | Pistão com Dome (Aspirado) | $6.000 | +50 (NA) / -20 (Turbo) | 0 | Só aspirado |
+| pistao_distaxado | Pistão Distaxado (Turbo) | $6.000 | +50 (Turbo) / -20 (NA) | 0 | Só turbo |
 
-| ID | Nome | Custo | HP | Handling |
-|----|------|-------|----|----------|
-| exh_stock | Original | Grátis | 0 | 0 |
-| exh_catback | Cat-Back (3") | $600 | +10 | 0 |
-| exh_turboback | Turbo-Back (3.5") | $1.400 | +25 | 0 |
-| exh_headers | Headers + Full Exhaust | $2.500 | +40 | 0 |
+#### Bielas
+| ID | Nome | Custo | HP | Resistência |
+|----|------|-------|----|-------------|
+| biela_stock | Original | Grátis | 0 | 0 |
+| biela_forjada | Biela Forjada | $3.500 | +10 | +20% |
+| biela_leve | Biela Leve | $5.000 | +30 | +5% |
+| biela_titanio | Biela de Titânio | $10.000 | +50 | +40% |
 
-### Central (ECU)
+#### Stroker
+| ID | Nome | Custo | HP | RPM |
+|----|------|-------|----|-----|
+| stroker_stock | Original | Grátis | 0 | 0 |
+| under_stroke | Under Stroke | $6.000 | +30 | +1.500 |
+| over_stroke | Over Stroke | $8.000 | +100 | -1.000 |
 
-| ID | Nome | Custo | HP | Handling | RPM Bonus | Requisito |
-|----|------|-------|----|----------|-----------|-----------|
-| ecu_stock | Original | Grátis | 0 | 0 | 0 | — |
-| ecu_flash | Flash Tune (ECUtek) | $700 | +15 | 0 | +500 | Motor Stage 1+ |
-| ecu_piggy | Piggyback (Power FC) | $1.800 | +35 | 0 | +1.000 | Motor Stage 1+ |
-| ecu_standalone | Standalone (Fuel Tech) | $4.000 | +60 | 0 | +1.500 | Motor Stage 1+ |
+#### Emcamisamento (requer Under Stroke)
+| ID | Nome | Custo | HP | Resistência |
+|----|------|-------|----|-------------|
+| camisa_stock | Original | Grátis | 0 | 0 |
+| camisa_rua | Camisa de Rua | $3.000 | 0 | +15% |
+| camisa_esportiva | Camisa Esportiva | $6.000 | 0 | +30% |
+| camisa_corrida | Camisa de Corrida | $12.000 | 0 | +50% |
 
-### Suspensão
+#### Bloco
+| ID | Nome | Custo | HP | Resistência |
+|----|------|-------|----|-------------|
+| bloco_stock | Original | Grátis | 0 | 0 |
+| bloco_forjado | Bloco Forjado | $5.000 | 0 | +5% |
+| bloco_billet | Bloco Billet | $15.000 | 0 | +35% |
+| bloco_cimentado | Bloco Cimentado | $25.000 | 0 | +50% |
 
-| ID | Nome | Custo | HP | Handling |
-|----|------|-------|----|----------|
-| sus_stock | Original | Grátis | 0 | 0 |
-| sus_lowering | Molas Esportivas | $500 | 0 | +5 |
-| sus_coilovers | Coilovers KW | $2.000 | 0 | +15 |
-| sus_air | Suspensão a Ar (AirLift) | $3.500 | 0 | +10 |
+### Motor > Carter
 
-### Rodas & Pneus
+#### Bomba de Óleo
+| ID | Nome | Custo | RPM | Resistência |
+|----|------|-------|-----|-------------|
+| bomba_stock | Original | Grátis | 0 | 0 |
+| bomba_retrabalhada | Bomba Retrabalhada | $2.000 | +500 | +2% |
+| bomba_high_volume | Bomba High Volume | $4.000 | +1.000 | +5% |
 
-| ID | Nome | Custo | HP | Handling |
-|----|------|-------|----|----------|
-| whl_stock | Originais | Grátis | 0 | 0 |
-| whl_alloy | Ligas Leves + Esportivos | $1.200 | 0 | +5 |
-| whl_forged | Forjadas + Performance | $3.000 | 0 | +12 |
-| whl_slicks | Slicks Profissionais | $4.500 | 0 | +20 |
+#### Virabrequim
+| ID | Nome | Custo | HP | Resistência |
+|----|------|-------|----|-------------|
+| vira_stock | Original | Grátis | 0 | 0 |
+| vira_balanceado | Balanceamento | $3.000 | +10 | 0 |
+| vira_forjado | Vira Forjado | $8.000 | +20 | +15% |
+| vira_billet | Vira Billet | $18.000 | +40 | +40% |
 
-### Redução de Peso
+### Periféricos > Indução
+| ID | Nome | Custo | HP | Handling | Efeito |
+|----|------|-------|----|----------|--------|
+| ind_stock | Original | Grátis | 0 | 0 | — |
+| cold_air | Cold Air Intake | $500 | +10 | 0 | — |
+| itb | ITB (Aspirado) | $4.000 | +40 | 0 | Só aspirado |
+| turbina_40 | Turbina .40 | $5.000 | 0 | -2% | 1.0BAR @2000RPM |
+| turbina_50 | Turbina .50 | $10.000 | 0 | -5% | 2.0BAR @4500RPM |
+| intercooler | Intercooler | $3.000 | 0 | 0 | +5%RES, 2× pressão turbo |
 
-| ID | Nome | Custo | HP | Handling | Redução |
-|----|------|-------|----|----------|---------|
-| wgt_stock | Original | Grátis | 0 | 0 | 0kg |
-| wgt_stg1 | Stage 1 (Interior leve) | $600 | 0 | +2 | -100kg |
-| wgt_stg2 | Stage 2 (Painéis carbono) | $2.500 | 0 | +4 | -250kg |
-| wgt_stg3 | Stage 3 (Race Spec total) | $6.000 | 0 | +6 | -450kg |
+### Periféricos > Velas
+| ID | Nome | Custo | HP |
+|----|------|-------|----|
+| vela_stock | Original | Grátis | 0 |
+| vela_gap | Gap de Vela | $300 | +5 |
+| vela_esportiva | Vela Esportiva | $800 | +10 |
+| vela_iridium | Vela de Iridium | $1.500 | +15 |
 
-### Nitro (NOS)
+### Periféricos > Bicos
+| ID | Nome | Custo | Max BAR |
+|----|------|-------|---------|
+| bico_stock | Original | Grátis | 0 |
+| bico_50lb | Bico 50LB/HR | $1.000 | 0.5 |
+| bico_80lb | Bico 80LB/HR | $2.500 | 1.0 |
+| bico_120lb | Bico 120LB/HR | $5.000 | 2.0 |
 
-| ID | Nome | Custo | HP | Handling |
-|----|------|-------|----|----------|
-| nitro_none | Sem Nitro | Grátis | 0 | 0 |
-| nitro_50 | NOS 50hp (Zex Kit) | $1.200 | +50 | 0 |
-| nitro_100 | NOS 100hp (NX Kit) | $3.000 | +100 | 0 |
-| nitro_200 | NOS 200hp (Gestão Digital) | $6.000 | +200 | -2 |
+### Periféricos > Escapamento
+| ID | Nome | Custo | HP |
+|----|------|-------|----|
+| exh_stock | Original | Grátis | 0 |
+| exh_catback | Cat-Back (3") | $600 | +10 |
+| exh_downpipe | Down-Pipe (3,5") | $1.500 | +25 |
+| exh_full | Escape Full (4") | $3.000 | +50 |
 
-### Transmissão
+### Periféricos > ECU
+| ID | Nome | Custo | Efeito |
+|----|------|-------|--------|
+| ecu_stock | Original | Grátis | — |
+| ecu_flash | Flash Tune (ECUtek) | $1.500 | Libera velocidade máxima |
+| ecu_piggy | PiggyBack (Power FT) | $4.000 | +0.5BAR turbo |
+| ecu_standalone | Standalone (FT 600) | $8.000 | Libera Tuning + ajuste de boost |
 
-| ID | Nome | Custo | HP | Handling | Shift Delay | Gear Mult |
-|----|------|-------|----|----------|-------------|-----------|
-| trans_stock | Original | Grátis | 0 | 0 | 50ms | 1.0 |
-| trans_short | Short Shifter | $400 | 0 | +2 | 35ms | 1.0 |
-| trans_clutch | Flat Shift | $1.200 | 0 | +3 | 22ms | 1.0 |
-| trans_sequential | Sequencial Hollinger | $7.000 | 0 | +8 | 12ms | 0.95 |
+### Periféricos > Tuning (requer ECU Standalone)
+| ID | Nome | Custo | HP | Handling | Resistência | Efeito |
+|----|------|-------|----|----------|-------------|--------|
+| tune_stock | Original | Grátis | 0 | 0 | 0 | — |
+| tune_conservador | Mapa Conservador | $5.000 | +20 (NA) | +10% | +2% | +0.5BAR (Turbo) |
+| tune_pista | Mapa Pista | $10.000 | +35 (NA) | +20% | -3% | +1.0BAR (Turbo) |
+| tune_kamikase | Mapa Kamikase | $20.000 | +70 (NA) | +50% | -10% | +2.0BAR (Turbo), BBG |
 
-### Freios
+### Periféricos > Transmissão
+| ID | Nome | Custo | Handling | Shift Delay | Gear Mult | Requisito |
+|----|------|-------|----------|-------------|-----------|-----------|
+| trans_stock | Original | Grátis | 0 | 0.5s | 1.0 | — |
+| trans_short | Short Shifter | $2.000 | +2% | 0.25s | 1.0 | — |
+| trans_flat | Flat Shift | $5.000 | +3% | 0.0s | 1.0 | PiggyBack |
+| trans_sequencial | Sequencial Hollinger | $12.000 | +10% | 0.05s | 0.95 | PiggyBack |
 
-| ID | Nome | Custo | HP | Handling |
-|----|------|-------|----|----------|
-| brk_stock | Originais | Grátis | 0 | 0 |
-| brk_sport | Pastilhas Esportivas | $400 | 0 | +3 |
-| brk_bbk | Big Brake Kit (6 pistões) | $2.500 | 0 | +10 |
-| brk_ceramic | Carbono-Cerâmica (Brembo) | $5.500 | 0 | +18 |
+### Periféricos > Suspensão
+| ID | Nome | Custo | Handling |
+|----|------|-------|----------|
+| sus_stock | Original | Grátis | 0 |
+| sus_cortada | Mola Cortada | $500 | +5% |
+| sus_esportiva | Mola Esportiva | $1.500 | +10% |
+| sus_coilovers | Coilovers KW | $4.000 | +20% |
 
-### Tuning
+### Periféricos > Pneus
+| ID | Nome | Custo | Handling |
+|----|------|-------|----------|
+| pneu_stock | Original | Grátis | 0 |
+| pneu_esportivo | Pneu Esportivo | $1.500 | +5% |
+| pneu_r888 | Pneu R888 | $4.000 | +15% |
+| pneu_hoosier | Hoosier Slick | $8.000 | +30% |
 
-| ID | Nome | Custo | HP | Handling | Requisito |
-|----|------|-------|----|----------|-----------|
-| tune_stock | Original | Grátis | 0 | 0 | — |
-| tune_basic | Basic Tune (Remap + Sonda) | $2.500 | +10 | +10 | ECU Standalone |
-| tune_advanced | Advanced Tune (Injeção Direta) | $5.000 | +20 | +25 | ECU Standalone |
-| tune_bbg | Boost by Gear (Mapa por Marcha) | $9.000 | +35 | +50 | ECU Standalone |
+Todas as categorias de pneu usam os visuais de roda originais do carro (sem troca visual).
+
+### Periféricos > Redução de Peso
+| ID | Nome | Custo | Handling | Redução |
+|----|------|-------|----------|---------|
+| peso_stock | Original | Grátis | 0 | 0kg |
+| peso_interior | Interior Leve | $2.000 | +5% | -100kg |
+| peso_carbono | Painel de Carbono | $5.000 | +10% | -250kg |
+| peso_fibra | Peças de Fibra | $10.000 | +15% | -450kg |
+
+### Periféricos > Freios
+| ID | Nome | Custo | Handling |
+|----|------|-------|----------|
+| freio_stock | Original | Grátis | 0 |
+| freio_pastilha | Pastilhas Esportivas | $1.000 | +5% |
+| freio_bbk | Big Brake Kit (6 Pistões) | $4.000 | +10% |
+| freio_ceramica | Carbo-Cerâmica | $10.000 | +20% |
 
 ## Corridas
 
@@ -203,10 +269,12 @@ wheelspin = wheelForce > maxTractiveForce ? (excesso / wheelForce) : 0
 ```
 getTraction(car, owned):
   tireFactor = 0.7 + 0.3 × (tireWidth / 195)
-  base = (0.6 + handling / 150) × tireFactor
-  + bônus de rodas e suspensão (handling/100 cada)
+  base = (0.6 + grip / 150) × tireFactor
+  + bônus de rodas e suspensão (grip/100 cada)
   Limitado entre 0.5 e 1.35
 ```
+
+Nota: "Handling" é exibido como "Grip" em toda a interface.
 
 ### Velocidade Máxima
 ```
@@ -222,7 +290,128 @@ km/h = Math.floor(speed × SPEED_TO_KMH)
 
 ### Shift Delay
 ```
-getShiftDelay(car):
-  stock = 30ms
-  short shifter = 35ms, flat shift = 22ms, sequencial = 12ms
+getShiftDelay(car, owned):
+  stock = 0.5s
+  short shifter = 0.25s, flat shift = 0.0s, sequencial = 0.05s
+```
+
+### Pressão do Turbo
+```
+getTurboPressure(owned, car):
+  source = getTurboSource(owned, car)  →  mod aftermarket ou virtual factory turbo
+  baseBar = owned.boostLevel ?? source.turboBar
+  
+  + bônus ECU PiggyBack (0.5 se presente)
+  + bônus do Mapa de Tuning (0.5 / 1.0 / 2.0)
+  + bônus da barra de Tuning (tuneBar / 100)
+  
+  Limitado pelo max BAR dos bicos injetores
+  Se tiver intercooler: resultado × 2; senão: × 1.5
+  
+  Retorna: pressão final em BAR
+```
+
+### Multiplicador de Potência do Turbo
+```
+getTurboMultiplier(owned):
+  Se intercooler: return 2.0
+  Senão: return 1.5
+```
+
+### Potência Final (carPower)
+```
+carPower(carData):
+  HP base do carro
+  + soma de todos os mods de hp (com verificação de aspiração)
+  - penalidades (ex: Dome em turbo, Distaxado em NA)
+  
+  Se tem turbo:
+    effectivePressure = max(0, pressãoBAR - 0.8)  [factory turbo: descontar 0.8 BAR já incluso no HP base]
+    hpTurbo = effectivePressure × hpAspirado × multiplicadorTurbo
+    HP final = hpAspirado + hpTurbo + hpMods
+  
+  handling = gripBase + bônus de mods (exibido como "Grip" na UI)
+  torque = torqueBase + bônus de mods
+  peso = pesoBase - redução de mods
+```
+
+### Resistência do Motor
+```
+getEngineResistance(owned):
+  Soma percentual de todos os mods:
+    pistão, biela, camisa, bloco, bomba, vira, intercooler, mapa de tuning
+```
+
+### Resistência Efetiva
+```
+getEffectiveResistance(owned, car):
+  base = getEngineResistance(owned)
+  
+  source = getTurboSource(owned, car)
+  pressure = getTurboPressure(owned, car)
+  
+  Se factory turbo (isFactoryTurbo):
+    threshold = 1.0
+    rate = 10
+  Senão (NA convertido):
+    threshold = 0.5
+    rate = 20
+  
+  excess = max(0, pressure - threshold)
+  penalty = excess × rate
+  effective = base - penalty
+  Retorna: effective (se < 0, exibido em vermelho na UI)
+```
+
+### Dano ao Motor
+```
+calcEngineDamage(pressure, resistance, owned, engineHealth, car):
+  Se resistance > 0: return 0  (resistência protege o motor)
+  
+  threshold = factoryTurbo ? 1.0 : 0.5
+  factor = factoryTurbo ? 1 : 2
+  
+  damage = (pressure - threshold) × (hp / 100) × factor
+  Retorna: max(0, damage) (aplicado a cada 30 frames durante a corrida)
+```
+
+### Dano à Turbina
+```
+calcTurboDamage(pressureBar, turboMod):
+  maxSafe = turboMod.turboBar  (ex: 0.8 para factory turbo, 1.0 para .40, 2.0 para .50)
+  Se pressureBar <= maxSafe: return 0
+  
+  excess = pressureBar - maxSafe
+  damage = max(1, round(excess × 5))
+  Retorna: damage (aplicado a cada 30 frames durante a corrida)
+```
+
+### Preço de Venda
+```
+calcSellPrice(car, owned):
+  price = 60% do preço base + 50% do valor total dos mods instalados
+  Bônus: +1% por corrida realizada (máximo 20%)
+```
+
+### Boost por Gear (BBG)
+```
+Quando o mod Kamikase está instalado:
+  gearMult = 1.4 (1ª e 2ª), 1.2 (3ª), 1.0 (4ª+)
+  boost efetivo = boostBase × gearMult
+```
+
+### Turbo Original de Fábrica
+```
+Carros com aspiration === 'Turbo':
+  - threshold dano: 1.0 BAR
+  - taxa penalidade resistência: 10× pressão
+  - fator dano motor: 1
+  - HP base já inclui contribuição do turbo a 0.8 BAR
+  - boost adicional (>0.8) calculado separadamente
+
+Carros NA convertidos para turbo:
+  - threshold dano: 0.5 BAR
+  - taxa penalidade resistência: 20× pressão
+  - fator dano motor: 2
+  - TODO o HP do turbo é adicionado por cima do HP aspirado
 ```

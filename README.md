@@ -17,19 +17,22 @@ street-racing-empire/
 │   ├── game.js             # Sistema de carreiras, loja, modificações, sprites de carros
 │   ├── race.js             # Motor de corrida (física, desenho da pista, RPM/velocímetro)
 │   └── app.js              # Renderização das abas, navegação, atalhos, inicialização
-└── docs/
-    ├── STRUCTURE.md         # Hierarquia de arquivos e dependências
-    ├── GAMEPLAY.md          # Mecânicas, controles, dicas
-    └── DATA.md              # Referência de dados (carros, peças, corridas)
+├── docs/
+│   ├── STRUCTURE.md        # Hierarquia de arquivos e dependências
+│   ├── GAMEPLAY.md         # Mecânicas, controles, dicas
+│   └── DATA.md             # Referência de dados (carros, peças, corridas)
+└── assets/                 # Sprites dos carros (PNG)
 ```
 
 ## Funcionalidades
 
 - 12 carros brasileiros reais com specs reais (Chevette SL, Escort XR3, Gol G2, Marea Turbo, Civic Si, etc.)
-- 11 categorias de modificações (motor, indução, escape, ECU, suspensão, rodas, peso, NOS, transmissão, freios, tuning)
-- 4 tipos de corrida (fácil, média, difícil, expert)
-- Câmbio manual com 6 marchas + embreagem
-- RPM e velocidade em tempo real com gauge visual
+- 20 categorias de modificações em 2 grupos (Motor e Periféricos)
+- Sistema de pressão de turbo (boost ajustável), resistência do motor e dano por sobrepressão
+- Saúde da turbina: dano progressivo quando boost excede o limite da turbina, reparável na revisão
+- Requisitos em cadeia com display de "requer X" nas modificações bloqueadas
+- 4 tipos de corrida (fácil, média, difícil, expert) com física veicular simulada
+- Câmbio manual com 6 marchas + embreagem e RPM/velocímetro em tempo real
 - Sistema de reação na largada (perfect launch)
 - Modificações visuais representadas no sprite do carro
 - Múltiplas carreiras (até 6 slots de save)

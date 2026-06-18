@@ -110,107 +110,214 @@ const CARS = [
   }
 ];
 
+const MODS_ORDER = [
+  'motor_cabecote_dutos','motor_cabecote_comando',
+  'motor_cilindro_pistao','motor_cilindro_biela','motor_cilindro_stroker','motor_cilindro_encamisamento','motor_cilindro_bloco',
+  'motor_carter_bomba','motor_carter_vira',
+  'perifericos_inducao','perifericos_intercooler','perifericos_velas','perifericos_bicos','perifericos_escapamento',
+  'perifericos_bbg','perifericos_ecu','perifericos_tuning',
+  'perifericos_transmissao','perifericos_suspensao','perifericos_pneus','perifericos_reducao','perifericos_freios'
+];
+
+const MODS_GROUPS = {
+  motor: { label: 'Motor', subs: ['cabecote','cilindro','carter'] },
+  perifericos: { label: 'Periféricos', subs: ['inducao','intercooler','velas','bicos','escapamento','bbg','ecu','tuning','transmissao','suspensao','pneus','reducao','freios'] }
+};
+
 const MODS = {
-  engine: {
-    label: 'Motor',
+  motor_cabecote_dutos: {
+    label: 'Cabeçote > Retrabalho de Dutos', group: 'Motor > Cabeçote',
     items: [
-      { id: 'engine_stock', name: 'Original', cost: 0, hp: 0, handling: 0 },
-      { id: 'engine_stg1', name: 'Stage 1 (Remap + Filtro)', cost: 800, hp: 25, handling: 0 },
-      { id: 'engine_stg2', name: 'Stage 2 (Cabeçote + Comando)', cost: 2500, hp: 55, handling: 0 },
-      { id: 'engine_stg3', name: 'Stage 3 (Pistões + Bielas)', cost: 5000, hp: 90, handling: 0 },
-      { id: 'engine_built', name: 'Built Motor (Bloco Total)', cost: 10000, hp: 140, handling: 0 }
+      { id: 'retrabalho_stock', name: 'Original', cost: 0, hp: 0, handling: 0, rpmBonus: 0, resistance: 0 },
+      { id: 'duto_polido', name: 'Duto Polido', cost: 2000, hp: 30, handling: 0, rpmBonus: 0, resistance: 0, torqueFactor: 0.85 },
+      { id: 'duto_refeito', name: 'Duto Refeito', cost: 5000, hp: 100, handling: 0, rpmBonus: 0, resistance: 0, torqueFactor: 0.85 },
+      { id: 'lump_port', name: 'Lump Port', cost: 10000, hp: 150, handling: 0, rpmBonus: 500, resistance: 0, torqueFactor: 0.85 }
     ]
   },
-  induction: {
-    label: 'Indução Forçada',
+  motor_cabecote_comando: {
+    label: 'Cabeçote > Comandos', group: 'Motor > Cabeçote',
     items: [
-      { id: 'ind_stock', name: 'Original', cost: 0, hp: 0, handling: 0 },
-      { id: 'ind_cold', name: 'Cold Air Intake', cost: 350, hp: 8, handling: 0 },
-      { id: 'ind_single_turbo', name: 'Turbo Single (Garrett GT35)', cost: 3500, hp: 80, handling: 0 },
-      { id: 'ind_twin_turbo', name: 'Twin-Turbo (Precision 6266)', cost: 6500, hp: 140, handling: -2 },
-      { id: 'ind_super', name: 'Supercharger (Vortech V3)', cost: 4800, hp: 100, handling: -1 },
-      { id: 'ind_big_turbo', name: 'Big Turbo (Garrett GT42)', cost: 8000, hp: 200, handling: -3 }
+      { id: 'comando_stock', name: 'Original', cost: 0, hp: 0, handling: 0, rpmBonus: 0, resistance: 0 },
+      { id: 'comando_rua', name: 'Comando de Rua', cost: 2500, hp: 25, handling: 0, rpmBonus: 1000, resistance: 0, torqueFactor: 0.65 },
+      { id: 'comando_esportivo', name: 'Comando Esportivo', cost: 5000, hp: 50, handling: 0, rpmBonus: 1500, resistance: 0, torqueFactor: 0.65 },
+      { id: 'comando_corrida', name: 'Comando de Corrida', cost: 12000, hp: 150, handling: 0, rpmBonus: 2000, resistance: 0, torqueFactor: 0.65 }
     ]
   },
-  exhaust: {
-    label: 'Escapamento',
+  motor_cilindro_pistao: {
+    label: 'Cilindros > Pistões', group: 'Motor > Cilindros',
+    items: [
+      { id: 'pistao_stock', name: 'Original', cost: 0, hp: 0, handling: 0, resistance: 0, aspirationBonus: null },
+      { id: 'pistao_forjado', name: 'Pistão Forjado', cost: 4000, hp: 20, handling: 0, resistance: 15, aspirationBonus: null },
+      { id: 'pistao_dome', name: 'Pistão com Dome (Aspirado)', cost: 6000, hp: 0, handling: 0, resistance: 0, aspirationBonus: { NA: 50, Turbo: -20 } },
+      { id: 'pistao_distaxado', name: 'Pistão Distaxado (Turbo)', cost: 6000, hp: 0, handling: 0, resistance: 0, aspirationBonus: { Turbo: 50, NA: -20 } }
+    ]
+  },
+  motor_cilindro_biela: {
+    label: 'Cilindros > Bielas', group: 'Motor > Cilindros',
+    items: [
+      { id: 'biela_stock', name: 'Original', cost: 0, hp: 0, handling: 0, resistance: 0 },
+      { id: 'biela_forjada', name: 'Biela Forjada', cost: 3500, hp: 10, handling: 0, resistance: 20 },
+      { id: 'biela_leve', name: 'Biela Leve', cost: 5000, hp: 30, handling: 0, resistance: 5 },
+      { id: 'biela_titanio', name: 'Biela de Titânio', cost: 10000, hp: 50, handling: 0, resistance: 40 }
+    ]
+  },
+  motor_cilindro_stroker: {
+    label: 'Cilindros > Stroker', group: 'Motor > Cilindros',
+    items: [
+      { id: 'stroker_stock', name: 'Original', cost: 0, hp: 0, handling: 0, rpmBonus: 0, resistance: 0 },
+      { id: 'under_stroke', name: 'Under Stroke', cost: 6000, hp: 30, handling: 0, rpmBonus: 1500, resistance: 0, torqueFactor: 1.4 },
+      { id: 'over_stroke', name: 'Over Stroke', cost: 8000, hp: 100, handling: 0, rpmBonus: -1000, resistance: 0, torqueFactor: 1.4 }
+    ]
+  },
+  motor_cilindro_encamisamento: {
+    label: 'Cilindros > Emcamisamento', group: 'Motor > Cilindros',
+    items: [
+      { id: 'camisa_stock', name: 'Original', cost: 0, hp: 0, handling: 0, resistance: 0 },
+      { id: 'camisa_rua', name: 'Camisa de Rua', cost: 3000, hp: 0, handling: 0, resistance: 15, requires: 'motor_cilindro_stroker:under_stroke' },
+      { id: 'camisa_esportiva', name: 'Camisa Esportiva', cost: 6000, hp: 0, handling: 0, resistance: 30, requires: 'motor_cilindro_stroker:under_stroke' },
+      { id: 'camisa_corrida', name: 'Camisa de Corrida', cost: 12000, hp: 0, handling: 0, resistance: 50, requires: 'motor_cilindro_stroker:under_stroke' }
+    ]
+  },
+  motor_cilindro_bloco: {
+    label: 'Cilindros > Bloco', group: 'Motor > Cilindros',
+    items: [
+      { id: 'bloco_stock', name: 'Original', cost: 0, hp: 0, handling: 0, resistance: 0 },
+      { id: 'bloco_forjado', name: 'Bloco Forjado', cost: 5000, hp: 0, handling: 0, resistance: 5 },
+      { id: 'bloco_billet', name: 'Bloco Billet', cost: 15000, hp: 0, handling: 0, resistance: 35 },
+      { id: 'bloco_cimentado', name: 'Bloco Cimentado', cost: 25000, hp: 0, handling: 0, resistance: 50 }
+    ]
+  },
+  motor_carter_bomba: {
+    label: 'Carter > Bomba de Óleo', group: 'Motor > Carter',
+    items: [
+      { id: 'bomba_stock', name: 'Original', cost: 0, hp: 0, handling: 0, rpmBonus: 0, resistance: 0 },
+      { id: 'bomba_retrabalhada', name: 'Bomba Retrabalhada', cost: 2000, hp: 0, handling: 0, rpmBonus: 500, resistance: 2 },
+      { id: 'bomba_high_volume', name: 'Bomba High Volume', cost: 4000, hp: 0, handling: 0, rpmBonus: 1000, resistance: 5 }
+    ]
+  },
+  motor_carter_vira: {
+    label: 'Carter > Virabrequim', group: 'Motor > Carter',
+    items: [
+      { id: 'vira_stock', name: 'Original', cost: 0, hp: 0, handling: 0, resistance: 0 },
+      { id: 'vira_balanceado', name: 'Balanceamento', cost: 3000, hp: 10, handling: 0, resistance: 0, torqueFactor: 1.3 },
+      { id: 'vira_forjado', name: 'Vira Forjado', cost: 8000, hp: 20, handling: 0, resistance: 15, torqueFactor: 1.3 },
+      { id: 'vira_billet', name: 'Vira Billet', cost: 18000, hp: 40, handling: 0, resistance: 40, torqueFactor: 1.3 }
+    ]
+  },
+  perifericos_inducao: {
+    label: 'Indução', group: 'Periféricos > Indução',
+    items: [
+      { id: 'ind_stock', name: 'Original', cost: 0, hp: 0, handling: 0, turboBar: 0, turboStartRPM: 0, isTurbo: false, isIntercooler: false },
+      { id: 'cold_air', name: 'Cold Air Intake', cost: 500, hp: 10, handling: 0, turboBar: 0, turboStartRPM: 0, isTurbo: false, isIntercooler: false, torqueFactor: 0.9 },
+      { id: 'itb', name: 'ITB (Aspirado)', cost: 4000, hp: 40, handling: 0, turboBar: 0, turboStartRPM: 0, isTurbo: false, isIntercooler: false, requiresAspiration: 'NA', torqueFactor: 1.1 },
+      { id: 'turbina_40', name: 'Turbina .40', cost: 5000, hp: 0, handling: -2, turboBar: 1.0, turboStartRPM: 2000, isTurbo: true, isIntercooler: false },
+      { id: 'vortech', name: 'Supercharger Vortek', cost: 7500, hp: 0, handling: -3, turboBar: 1.4, turboStartRPM: 500, isTurbo: true, isIntercooler: false, isLinear: true },
+      { id: 'turbina_50', name: 'Turbina .50', cost: 10000, hp: 0, handling: -5, turboBar: 2.0, turboStartRPM: 4500, isTurbo: true, isIntercooler: false },
+    ]
+  },
+  perifericos_intercooler: {
+    label: 'Intercooler', group: 'Periféricos > Intercooler',
+    items: [
+      { id: 'intercooler_stock', name: 'Original', cost: 0, hp: 0, handling: 0, resistance: 0 },
+      { id: 'intercooler', name: 'Intercooler', cost: 3000, hp: 0, handling: 0, resistance: 5, isIntercooler: true }
+    ]
+  },
+  perifericos_bbg: {
+    label: 'Boost by Gear', group: 'Periféricos > BBG',
+    items: [
+      { id: 'bbg_stock', name: 'Original', cost: 0, hp: 0, handling: 0, bbg: false, bbgMaxBar: 0 },
+      { id: 'bbg_1bar', name: 'BBG 1 BAR', cost: 2000, hp: 0, handling: 0, bbg: true, bbgMaxBar: 1.0 },
+      { id: 'bbg_2bar', name: 'BBG 2 BAR', cost: 5000, hp: 0, handling: 0, bbg: true, bbgMaxBar: 2.0 }
+    ]
+  },
+  perifericos_velas: {
+    label: 'Velas', group: 'Periféricos > Velas',
+    items: [
+      { id: 'vela_stock', name: 'Original', cost: 0, hp: 0, handling: 0 },
+      { id: 'vela_gap', name: 'Gap de Vela', cost: 300, hp: 5, handling: 0, torqueFactor: 0.8 },
+      { id: 'vela_esportiva', name: 'Vela Esportiva', cost: 800, hp: 10, handling: 0, torqueFactor: 0.8 },
+      { id: 'vela_iridium', name: 'Vela de Iridium', cost: 1500, hp: 15, handling: 0, torqueFactor: 0.8 }
+    ]
+  },
+  perifericos_bicos: {
+    label: 'Bicos', group: 'Periféricos > Bicos',
+    items: [
+      { id: 'bico_stock', name: 'Original', cost: 0, hp: 0, handling: 0, maxBar: 0 },
+      { id: 'bico_50lb', name: 'Bico 50LB/HR', cost: 1000, hp: 0, handling: 0, maxBar: 0.5 },
+      { id: 'bico_80lb', name: 'Bico 80LB/HR', cost: 2500, hp: 0, handling: 0, maxBar: 1.0 },
+      { id: 'bico_120lb', name: 'Bico 120LB/HR', cost: 5000, hp: 0, handling: 0, maxBar: 2.0 }
+    ]
+  },
+  perifericos_escapamento: {
+    label: 'Escapamento', group: 'Periféricos > Escapamento',
     items: [
       { id: 'exh_stock', name: 'Original', cost: 0, hp: 0, handling: 0 },
-      { id: 'exh_catback', name: 'Cat-Back (3")', cost: 600, hp: 10, handling: 0 },
-      { id: 'exh_turboback', name: 'Turbo-Back (3.5")', cost: 1400, hp: 25, handling: 0 },
-      { id: 'exh_headers', name: 'Headers + Full Exhaust', cost: 2500, hp: 40, handling: 0 }
+      { id: 'exh_catback', name: 'Cat-Back (3")', cost: 600, hp: 10, handling: 0, torqueFactor: 0.9 },
+      { id: 'exh_downpipe', name: 'Down-Pipe (3,5")', cost: 1500, hp: 25, handling: 0, torqueFactor: 0.9 },
+      { id: 'exh_full', name: 'Escape Full (4")', cost: 3000, hp: 50, handling: 0, torqueFactor: 0.9 }
     ]
   },
-  ecu: {
-    label: 'Central (ECU)',
+  perifericos_ecu: {
+    label: 'Central (ECU)', group: 'Periféricos > ECU',
     items: [
-      { id: 'ecu_stock', name: 'Original', cost: 0, hp: 0, handling: 0, rpmBonus: 0 },
-      { id: 'ecu_flash', name: 'Flash Tune (ECUtek)', cost: 700, hp: 15, handling: 0, requires: 'engine:engine_stg1', rpmBonus: 500 },
-      { id: 'ecu_piggy', name: 'Piggyback (Power FC)', cost: 1800, hp: 35, handling: 0, requires: 'engine:engine_stg1', rpmBonus: 1000 },
-      { id: 'ecu_standalone', name: 'Standalone (Fuel Tech)', cost: 4000, hp: 60, handling: 0, requires: 'engine:engine_stg1', rpmBonus: 1500 }
+      { id: 'ecu_stock', name: 'Original', cost: 0, hp: 0, handling: 0, unlocksSpeed: false, turboBoostBonus: 0, unlocksTuning: false },
+      { id: 'ecu_flash', name: 'Flash Tune (ECUtek)', cost: 1500, hp: 0, handling: 0, unlocksSpeed: true, turboBoostBonus: 0, unlocksTuning: false },
+      { id: 'ecu_piggy', name: 'PiggyBack (Power FT)', cost: 4000, hp: 0, handling: 0, unlocksSpeed: false, turboBoostBonus: 0.5, unlocksTuning: false },
+      { id: 'ecu_standalone', name: 'Standalone (FT 600)', cost: 8000, hp: 0, handling: 0, unlocksSpeed: false, turboBoostBonus: 0, unlocksTuning: true }
     ]
   },
-  suspension: {
-    label: 'Suspensão',
+  perifericos_tuning: {
+    label: 'Tuning', group: 'Periféricos > Tuning',
     items: [
-      { id: 'sus_stock', name: 'Original', cost: 0, hp: 0, handling: 0 },
-      { id: 'sus_lowering', name: 'Molas Esportivas', cost: 500, hp: 0, handling: 5 },
-      { id: 'sus_coilovers', name: 'Coilovers KW', cost: 2000, hp: 0, handling: 15 },
-      { id: 'sus_air', name: 'Suspensão a Ar (AirLift)', cost: 3500, hp: 0, handling: 10 }
+      { id: 'tune_stock', name: 'Original', cost: 0, hp: 0, handling: 0, resistance: 0, tuneBar: 0, bbg: false, requires: 'perifericos_ecu:ecu_standalone' },
+      { id: 'tune_conservador', name: 'Mapa Conservador', cost: 5000, hp: 0, handling: 10, resistance: 2, tuneBarNA: 0, tuneBarTurbo: 0.5, bbg: false, requires: 'perifericos_ecu:ecu_standalone', aspirationHp: { NA: 20, Turbo: 0 }, torqueFactor: 0.85 },
+      { id: 'tune_pista', name: 'Mapa Pista', cost: 10000, hp: 0, handling: 20, resistance: -3, tuneBarNA: 0, tuneBarTurbo: 1.0, bbg: false, requires: 'perifericos_ecu:ecu_standalone', aspirationHp: { NA: 35, Turbo: 0 }, torqueFactor: 0.85 },
+      { id: 'tune_kamikase', name: 'Mapa Kamikase', cost: 20000, hp: 0, handling: 50, resistance: -10, tuneBarNA: 0, tuneBarTurbo: 2.0, bbg: false, requires: 'perifericos_ecu:ecu_standalone', aspirationHp: { NA: 70, Turbo: 0 }, torqueFactor: 0.85 }
     ]
   },
-  wheels: {
-    label: 'Rodas & Pneus',
+  perifericos_transmissao: {
+    label: 'Transmissão', group: 'Periféricos > Transmissão',
     items: [
-      { id: 'whl_stock', name: 'Originais', cost: 0, hp: 0, handling: 0 },
-      { id: 'whl_alloy', name: 'Ligas Leves + Esportivos', cost: 1200, hp: 0, handling: 5 },
-      { id: 'whl_forged', name: 'Forjadas + Performance', cost: 3000, hp: 0, handling: 12 },
-      { id: 'whl_slicks', name: 'Slicks Profissionais', cost: 4500, hp: 0, handling: 20 }
+      { id: 'trans_stock', name: 'Original', cost: 0, handling: 0, shiftDelay: 0.5, gearMult: 1.0, requiresECU: false },
+      { id: 'trans_short', name: 'Short Shifter', cost: 2000, handling: 2, shiftDelay: 0.25, gearMult: 1.0, requiresECU: false },
+      { id: 'trans_flat', name: 'Flat Shift', cost: 5000, handling: 3, shiftDelay: 0.15, gearMult: 1.0, requiresECU: true },
+      { id: 'trans_sequencial', name: 'Sequencial Hollinger', cost: 12000, handling: 10, shiftDelay: 0.0, gearMult: 0.85, requiresECU: true, shiftSaving: 0.7 }
     ]
   },
-  weight: {
-    label: 'Redução de Peso',
+  perifericos_suspensao: {
+    label: 'Suspensão', group: 'Periféricos > Suspensão',
     items: [
-      { id: 'wgt_stock', name: 'Original', cost: 0, hp: 0, handling: 0, weightReduction: 0 },
-      { id: 'wgt_stg1', name: 'Stage 1 (Interior leve)', cost: 600, hp: 0, handling: 2, weightReduction: 100 },
-      { id: 'wgt_stg2', name: 'Stage 2 (Painéis carbono)', cost: 2500, hp: 0, handling: 4, weightReduction: 250 },
-      { id: 'wgt_stg3', name: 'Stage 3 (Race Spec total)', cost: 6000, hp: 0, handling: 6, weightReduction: 450 }
+      { id: 'sus_stock', name: 'Original', cost: 0, handling: 0 },
+      { id: 'sus_cortada', name: 'Mola Cortada', cost: 500, handling: 5 },
+      { id: 'sus_esportiva', name: 'Mola Esportiva', cost: 1500, handling: 10 },
+      { id: 'sus_coilovers', name: 'Coilovers KW', cost: 4000, handling: 20 }
     ]
   },
-  nitrous: {
-    label: 'Nitro (NOS)',
+  perifericos_pneus: {
+    label: 'Pneus', group: 'Periféricos > Pneus',
     items: [
-      { id: 'nitro_none', name: 'Sem Nitro', cost: 0, hp: 0, handling: 0 },
-      { id: 'nitro_50', name: 'NOS 50hp (Zex Kit)', cost: 1200, hp: 50, handling: 0 },
-      { id: 'nitro_100', name: 'NOS 100hp (NX Kit)', cost: 3000, hp: 100, handling: 0 },
-      { id: 'nitro_200', name: 'NOS 200hp (Gestão Digital)', cost: 6000, hp: 200, handling: -2 }
+      { id: 'pneu_stock', name: 'Original', cost: 0, handling: 0 },
+      { id: 'pneu_esportivo', name: 'Pneu Esportivo', cost: 1500, handling: 15 },
+      { id: 'pneu_r888', name: 'Pneu R888', cost: 4000, handling: 30 },
+      { id: 'pneu_hoosier', name: 'Hoosier Slick', cost: 8000, handling: 50 }
     ]
   },
-  trans: {
-    label: 'Transmissão',
+  perifericos_reducao: {
+    label: 'Redução de Peso', group: 'Periféricos > Redução de Peso',
     items: [
-      { id: 'trans_stock', name: 'Original', cost: 0, hp: 0, handling: 0, shiftDelay: 50 },
-      { id: 'trans_short', name: 'Short Shifter', cost: 400, hp: 0, handling: 2, shiftDelay: 35 },
-      { id: 'trans_clutch', name: 'Flat Shift', cost: 1200, hp: 0, handling: 3, shiftDelay: 22 },
-      { id: 'trans_sequential', name: 'Sequencial Hollinger', cost: 7000, hp: 0, handling: 8, gearMult: 0.95, shiftDelay: 12 }
+      { id: 'peso_stock', name: 'Original', cost: 0, handling: 0, weightReduction: 0 },
+      { id: 'peso_interior', name: 'Interior Leve', cost: 2000, handling: 5, weightReduction: 100 },
+      { id: 'peso_carbono', name: 'Painel de Carbono', cost: 5000, handling: 10, weightReduction: 250 },
+      { id: 'peso_fibra', name: 'Peças de Fibra', cost: 10000, handling: 15, weightReduction: 450 }
     ]
   },
-  brakes: {
-    label: 'Freios',
+  perifericos_freios: {
+    label: 'Freios', group: 'Periféricos > Freios',
     items: [
-      { id: 'brk_stock', name: 'Originais', cost: 0, hp: 0, handling: 0 },
-      { id: 'brk_sport', name: 'Pastilhas Esportivas', cost: 400, hp: 0, handling: 3 },
-      { id: 'brk_bbk', name: 'Big Brake Kit (6 pistões)', cost: 2500, hp: 0, handling: 10 },
-      { id: 'brk_ceramic', name: 'Carbono-Cerâmica (Brembo)', cost: 5500, hp: 0, handling: 18 }
-    ]
-  },
-  tuning: {
-    label: 'Tuning',
-    items: [
-      { id: 'tune_stock', name: 'Original', cost: 0, hp: 0, handling: 0 },
-      { id: 'tune_basic', name: 'Basic Tune (Remap + Sonda)', cost: 2500, hp: 10, handling: 10, requires: 'ecu:ecu_standalone' },
-      { id: 'tune_advanced', name: 'Advanced Tune (Injeção Direta)', cost: 5000, hp: 20, handling: 25, requires: 'ecu:ecu_standalone' },
-      { id: 'tune_bbg', name: 'Boost by Gear (Mapa por Marcha)', cost: 9000, hp: 35, handling: 50, requires: 'ecu:ecu_standalone' }
+      { id: 'freio_stock', name: 'Original', cost: 0, handling: 0 },
+      { id: 'freio_pastilha', name: 'Pastilhas Esportivas', cost: 1000, handling: 5 },
+      { id: 'freio_bbk', name: 'Big Brake Kit (6 Pistões)', cost: 4000, handling: 10 },
+      { id: 'freio_ceramica', name: 'Carbo-Cerâmica', cost: 10000, handling: 20 }
     ]
   }
 };
@@ -268,14 +375,25 @@ function getTorqueAtRPM(rpm, torque, car) {
   return torque * Math.max(0.05, torqueFactor);
 }
 
+function getRpmBonus(owned) {
+  let bonus = 0;
+  if (!owned || !owned.mods) return bonus;
+  const rpmCats = ['motor_cabecote_dutos','motor_cabecote_comando','motor_cilindro_stroker','motor_carter_bomba'];
+  for (const cat of rpmCats) {
+    const modId = owned.mods[cat];
+    const group = MODS[cat];
+    if (group) {
+      const mod = group.items.find(m => m.id === modId);
+      if (mod) bonus += mod.rpmBonus || 0;
+    }
+  }
+  return bonus;
+}
+
 function getCarRpmLimits(car) {
   if (!car) return { redline: REDLINE, maxRpm: MAX_RPM, displayMax: DISPLAY_MAX_RPM, shiftOptimal: SHIFT_OPTIMAL, idleRpm: IDLE_RPM };
   const owned = getOwnedCar(car.id);
-  let rpmBonus = 0;
-  if (owned && owned.mods && owned.mods.ecu) {
-    const ecuMod = MODS.ecu.items.find(m => m.id === owned.mods.ecu);
-    if (ecuMod) rpmBonus = ecuMod.rpmBonus || 0;
-  }
+  const rpmBonus = getRpmBonus(owned);
   const redline = (car.redline || REDLINE) + rpmBonus;
   const maxRpm = (car.maxRpm || MAX_RPM) + rpmBonus;
   const shiftOptimal = Math.round(redline * 0.94);
@@ -287,8 +405,8 @@ function getGearData(car) {
   if (car && car.gears && car.finalDrive != null) {
     let ratios = car.gears;
     let fd = car.finalDrive;
-    if (car.mods && car.mods.trans) {
-      const transMod = MODS.trans.items.find(m => m.id === car.mods.trans);
+    if (car.mods && car.mods.perifericos_transmissao) {
+      const transMod = MODS.perifericos_transmissao.items.find(m => m.id === car.mods.perifericos_transmissao);
       if (transMod && transMod.gearMult) {
         ratios = ratios.map(r => +(r * transMod.gearMult).toFixed(4));
       }
@@ -306,12 +424,14 @@ function calcRPM(speed, gear, car) {
   return Math.min(Math.max(IDLE_RPM, rpm), limits.maxRpm);
 }
 
-function calcAccel(rpm, gear, torque, weight, car, gripCoeff) {
+function calcAccel(rpm, gear, torque, weight, car, gripCoeff, owned) {
   if (rpm < 500 || !car) return { accel: 0, wheelspin: 0 };
   const gd = getGearData(car);
   if (gear < 0 || gear >= gd.ratios.length) return { accel: 0, wheelspin: 0 };
   const totalRatio = gd.ratios[gear] * gd.finalDrive;
-  const engineTorque = getTorqueAtRPM(rpm, torque, car);
+  let engineTorque = getTorqueAtRPM(rpm, torque, car);
+  const spoolFactor = getTurboSpoolFactor(rpm, owned, car);
+  engineTorque *= spoolFactor;
   const wheelForce = engineTorque * totalRatio / WHEEL_RADIUS;
 
   const maxGear = gd.ratios.length - 1;
@@ -332,32 +452,50 @@ function getTraction(car, owned) {
   const tireFactor = 0.7 + 0.3 * (tireWidth / 195);
   const base = (0.6 + (car.handling || 50) / 150) * tireFactor;
   if (!owned || !owned.mods) return Math.min(1.20, Math.max(0.5, base));
-  const wheelMod = MODS.wheels.items.find(m => m.id === owned.mods.wheels);
-  const susMod = MODS.suspension.items.find(m => m.id === owned.mods.suspension);
-  const wheelGrip = (wheelMod && wheelMod.handling) || 0;
+  const pneuMod = MODS.perifericos_pneus.items.find(m => m.id === owned.mods.perifericos_pneus);
+  const susMod = MODS.perifericos_suspensao.items.find(m => m.id === owned.mods.perifericos_suspensao);
+  const pneuGrip = (pneuMod && pneuMod.handling) || 0;
   const susGrip = (susMod && susMod.handling) || 0;
-  return Math.min(1.35, Math.max(0.5, base + wheelGrip / 100 + susGrip / 100));
+  return Math.min(1.35, Math.max(0.5, base + pneuGrip / 100 + susGrip / 100));
 }
 
 function calcMaxSpeed(hp, ecuUnlocked) {
-  if (ecuUnlocked) return Math.min(2.50, 0.80 + hp * 0.0035);
+  if (ecuUnlocked) return Math.min(2.80, 0.80 + hp * 0.0038);
   return Math.min(1.50, 0.60 + hp * 0.0030);
 }
 
 function getShiftDelay(car) {
-  if (!car || !car.mods || !car.mods.trans) return 30;
-  const mod = MODS.trans.items.find(m => m.id === car.mods.trans);
-  return (mod && mod.shiftDelay) || 30;
+  if (!car || !car.mods || !car.mods.perifericos_transmissao) return 0.5;
+  const mod = MODS.perifericos_transmissao.items.find(m => m.id === car.mods.perifericos_transmissao);
+  return (mod && mod.shiftDelay != null) ? mod.shiftDelay : 0.5;
 }
 
 function meetsRequirement(owned, req) {
   if (!req) return true;
-  const [cat, minId] = req.split(':');
-  if (!owned.mods[cat]) return false;
-  const items = MODS[cat].items;
-  const currentIdx = items.findIndex(m => m.id === owned.mods[cat]);
-  const minIdx = items.findIndex(m => m.id === minId);
-  return currentIdx >= minIdx;
+  const parts = req.split(':');
+  if (parts.length === 2) {
+    const [cat, minId] = parts;
+    if (!owned.mods[cat]) return false;
+    const items = MODS[cat].items;
+    const currentIdx = items.findIndex(m => m.id === owned.mods[cat]);
+    const minIdx = items.findIndex(m => m.id === minId);
+    return currentIdx >= minIdx;
+  }
+  return true;
+}
+
+function checkAspirationRequirement(car, reqAsp) {
+  if (!reqAsp) return true;
+  return car.aspiration === reqAsp;
+}
+
+function hasECUType(owned, ecuType) {
+  if (!owned || !owned.mods || !owned.mods.perifericos_ecu) return false;
+  return owned.mods.perifericos_ecu === ecuType;
+}
+
+function hasPiggyback(owned) {
+  return hasECUType(owned, 'ecu_piggy') || hasECUType(owned, 'ecu_standalone');
 }
 
 // === GAME STATE ===
@@ -427,9 +565,137 @@ function getCarById(id) { return CARS.find(c => c.id === id) }
 
 function getOwnedCar(id) { return game.ownedCars.find(c => c.id === id) }
 
+function getTurboMod(owned) {
+  if (!owned || !owned.mods) return null;
+  const indModId = owned.mods.perifericos_inducao;
+  if (!indModId) return null;
+  const indMod = MODS.perifericos_inducao.items.find(m => m.id === indModId);
+  if (!indMod || !indMod.isTurbo) return null;
+  return indMod;
+}
+
+function hasForcedInduction(owned, car) {
+  if (getTurboMod(owned)) return true;
+  return car && car.aspiration === 'Turbo';
+}
+
+function getTurboSource(owned, car) {
+  const turboMod = getTurboMod(owned);
+  if (turboMod) return turboMod;
+  if (car && car.aspiration === 'Turbo') {
+    return { id: 'factory_turbo', name: 'Turbo Original', cost: 5000, turboBar: 0.8, turboStartRPM: 1800 };
+  }
+  return null;
+}
+
+function getTurboPressure(owned, car) {
+  if (!owned || !owned.mods) return 0;
+  if (owned.turboHealth != null && owned.turboHealth <= 0) return 0;
+  const source = getTurboSource(owned, car);
+  if (!source) return 0;
+
+  let baseBar = owned.boostLevel != null ? owned.boostLevel : source.turboBar;
+
+  const bicoId = owned.mods.perifericos_bicos;
+  if (bicoId) {
+    const bicoMod = MODS.perifericos_bicos.items.find(m => m.id === bicoId);
+    if (bicoMod && bicoMod.maxBar > 0) {
+      baseBar = Math.min(baseBar, bicoMod.maxBar);
+    }
+  }
+
+  const ecuModId = owned.mods.perifericos_ecu;
+  let boostBonus = 0;
+  if (ecuModId) {
+    const ecuMod = MODS.perifericos_ecu.items.find(m => m.id === ecuModId);
+    if (ecuMod) boostBonus = ecuMod.turboBoostBonus || 0;
+  }
+
+  const tuneModId = owned.mods.perifericos_tuning;
+  let tuneBar = 0;
+  if (tuneModId) {
+    const tuneMod = MODS.perifericos_tuning.items.find(m => m.id === tuneModId);
+    if (tuneMod) {
+      if (car.aspiration === 'Turbo') tuneBar = tuneMod.tuneBarTurbo || 0;
+      else tuneBar = tuneMod.tuneBarNA || 0;
+    }
+  }
+
+  return baseBar + boostBonus + tuneBar;
+}
+
+function getTurboMultiplier(owned) {
+  const hasIntercooler = owned && owned.mods && owned.mods.perifericos_intercooler === 'intercooler';
+  return hasIntercooler ? 2.0 : 1.5;
+}
+
+function getEngineResistance(owned) {
+  if (!owned || !owned.mods) return 0;
+  let res = 0;
+  const resCats = ['motor_cabecote_dutos','motor_cabecote_comando','motor_cilindro_pistao','motor_cilindro_biela','motor_cilindro_stroker','motor_cilindro_encamisamento','motor_cilindro_bloco','motor_carter_bomba','motor_carter_vira','perifericos_inducao','perifericos_intercooler','perifericos_tuning'];
+  for (const cat of resCats) {
+    const modId = owned.mods[cat];
+    const group = MODS[cat];
+    if (group) {
+      const mod = group.items.find(m => m.id === modId);
+      if (mod) res += mod.resistance || 0;
+    }
+  }
+  return res;
+}
+
+function isFactoryTurbo(car) {
+  return car && car.aspiration === 'Turbo';
+}
+
+function getEffectiveResistance(owned, car) {
+  const base = getEngineResistance(owned);
+  const pressure = getTurboPressure(owned, car);
+  const threshold = isFactoryTurbo(car) ? 1.0 : 0.5;
+  if (pressure < threshold) return base;
+  const rate = isFactoryTurbo(car) ? 10 : 20;
+  const penalty = pressure * rate;
+  return Math.round(base - penalty);
+}
+
+function calcEngineDamage(pressure, resistance, owned, engineHealth, car) {
+  const threshold = car && isFactoryTurbo(car) ? 1.0 : 0.5;
+  if (pressure < threshold) return 0;
+  if (resistance > 0) return 0;
+  const hp = car ? carPower(car).hp : 100;
+  const excess = pressure - threshold;
+  const factor = car && isFactoryTurbo(car) ? 1 : 2;
+  const stress = excess * (hp / 100) * factor;
+  const dmg = Math.max(0, Math.round(stress));
+  return dmg;
+}
+
+function calcTurboDamage(pressureBar, turboMod) {
+  if (!turboMod || pressureBar == null) return 0;
+  const maxSafe = turboMod.turboBar || 0;
+  if (pressureBar <= maxSafe) return 0;
+  const excess = pressureBar - maxSafe;
+  return Math.max(1, Math.round(excess * 5));
+}
+
+function getTurboSpoolFactor(rpm, owned, car) {
+  if (!owned || !car) return 1;
+  const source = getTurboSource(owned, car);
+  if (!source) return 1;
+  if (source.isLinear) {
+    const limits = getCarRpmLimits(car);
+    return Math.min(1, Math.max(0, rpm / limits.redline));
+  }
+  const fullRpm = source.turboStartRPM || 2000;
+  const startRpm = Math.max(500, fullRpm * 0.3);
+  if (rpm >= fullRpm) return 1;
+  if (rpm <= startRpm) return 0.25;
+  return 0.25 + 0.75 * ((rpm - startRpm) / (fullRpm - startRpm));
+}
+
 function calcSellPrice(car, owned) {
   let price = Math.round(car.price * 0.6);
-  for (const cat of Object.keys(MODS)) {
+  for (const cat of MODS_ORDER) {
     const modId = owned.mods[cat];
     if (!modId) continue;
     const modGroup = MODS[cat];
@@ -457,16 +723,69 @@ function carPower(carData) {
   let weight = carData.weight;
   const owned = getOwnedCar(carData.id);
   if (!owned) return { hp, handling, weight, torque: carData.torque };
-  for (const cat of Object.keys(MODS)) {
+
+  const torqueRatio = carData.torque / Math.max(1, carData.hp);
+  let torque = carData.torque;
+
+  for (const cat of MODS_ORDER) {
     const mid = owned.mods[cat];
-    const mod = MODS[cat].items.find(m => m.id === mid);
+    const group = MODS[cat];
+    if (!group) continue;
+    const mod = group.items.find(m => m.id === mid);
     if (mod) {
-      hp += mod.hp || 0;
+      const tf = mod.torqueFactor || 1.0;
+
+      if (mod.hp) {
+        hp += mod.hp;
+        torque += mod.hp * torqueRatio * tf;
+      }
       handling += mod.handling || 0;
       weight -= mod.weightReduction || 0;
+
+      if (mod.aspirationBonus) {
+        const bonus = mod.aspirationBonus[carData.aspiration];
+        if (bonus != null) {
+          hp += bonus;
+          torque += bonus * torqueRatio * tf;
+        }
+      }
+
+      if (mod.aspirationHp) {
+        const ahp = mod.aspirationHp[carData.aspiration];
+        if (ahp != null) {
+          hp += ahp;
+          torque += ahp * torqueRatio * tf;
+        }
+      }
     }
   }
-  const torque = Math.round(carData.torque * (hp / carData.hp));
+
+  const isTurbo = carData.aspiration === 'Turbo';
+  const pressure = getTurboPressure(owned, carData);
+  if (pressure > 0) {
+    const mult = getTurboMultiplier(owned);
+    const stockBar = isTurbo ? 0.8 : 0;
+    const effectivePressure = Math.max(0, pressure - stockBar);
+    const turboAdd = hp * effectivePressure * (mult - 1);
+    hp += turboAdd;
+    const turboAddTorque = torque * effectivePressure * (mult - 1);
+    torque += turboAddTorque;
+  }
+
+  const tuneModId = owned.mods.perifericos_tuning;
+  if (tuneModId) {
+    const tuneMod = MODS.perifericos_tuning.items.find(m => m.id === tuneModId);
+    if (tuneMod && tuneMod.aspirationHp) {
+      const ahp = tuneMod.aspirationHp[carData.aspiration];
+      if (ahp != null) {
+        hp += ahp;
+        torque += ahp * torqueRatio * (tuneMod.torqueFactor || 1.0);
+      }
+    }
+  }
+
+  hp = Math.round(hp);
+  torque = Math.round(torque);
   return { hp, handling, weight, torque };
 }
 
@@ -551,12 +870,14 @@ const CAR_BODY = {
 
 function getModVisuals(owned) {
   if (!owned) return {};
+  const susMod = owned.mods.perifericos_suspensao;
+  const exhMod = owned.mods.perifericos_escapamento;
   return {
     rimType: 'stock',
-    hasSpoiler: owned.mods.suspension === 'sus_lowering' || owned.mods.suspension === 'sus_coilovers',
-    hasExhaust: owned.mods.exhaust !== 'exh_stock',
-    lowered: owned.mods.suspension === 'sus_coilovers' || owned.mods.suspension === 'sus_air',
-    bodyKit: owned.mods.suspension === 'sus_coilovers' || owned.mods.suspension === 'sus_lowering',
-    hasNOS: owned.mods.nitrous !== 'nitro_none'
+    hasSpoiler: susMod === 'sus_esportiva' || susMod === 'sus_coilovers',
+    hasExhaust: exhMod && exhMod !== 'exh_stock',
+    lowered: susMod === 'sus_coilovers' || susMod === 'sus_cortada',
+    bodyKit: susMod === 'sus_coilovers' || susMod === 'sus_esportiva',
+    hasNOS: owned.mods.perifericos_intercooler === 'intercooler'
   };
 }

@@ -51,6 +51,19 @@ function loadGame() {
     game.reputation = data.reputation ?? 0;
     game.modsSubTab = 'mods';
 
+    // Ensure all mod categories exist for existing saves
+    for (const car of game.ownedCars) {
+      if (!car.mods) car.mods = {};
+      for (const cat of MODS_ORDER) {
+        if (!car.mods[cat]) car.mods[cat] = MODS[cat].items[0].id;
+      }
+      // Initialize turboHealth for factory turbo cars
+      if (car.turboHealth == null) {
+        const c = getCarById(car.id);
+        if (c && c.aspiration === 'Turbo') car.turboHealth = 100;
+      }
+    }
+
   } else {
     game = getDefaultGame();
   }
@@ -65,7 +78,7 @@ function resetGame() {
   game.reputation = 0;
   game.modsSubTab = 'mods';
   const starterMods = {};
-  for (const cat of Object.keys(MODS)) {
+  for (const cat of MODS_ORDER) {
     starterMods[cat] = MODS[cat].items[0].id;
   }
   game.ownedCars.push({ id: 'chevette_sl', mods: starterMods, raceCount: 0, purchasedMods: initPurchasedMods(), engineHealth: 100 });
@@ -160,7 +173,7 @@ function createCareer(name) {
   const data = getDefaultGame();
   data.name = name;
   const starterMods = {};
-  for (const cat of Object.keys(MODS)) {
+  for (const cat of MODS_ORDER) {
     starterMods[cat] = MODS[cat].items[0].id;
   }
   data.ownedCars.push({ id: 'chevette_sl', mods: starterMods, raceCount: 0, purchasedMods: initPurchasedMods(), engineHealth: 100 });
@@ -225,16 +238,19 @@ function buyCar(carId) {
   if (getOwnedCar(carId)) return;
   game.money -= car.price;
   const mods = {};
-  for (const cat of Object.keys(MODS)) {
+  for (const cat of MODS_ORDER) {
     mods[cat] = MODS[cat].items[0].id;
   }
-  game.ownedCars.push({ id: carId, mods, raceCount: 0, purchasedMods: initPurchasedMods(), engineHealth: 100 });
+  const entry = { id: carId, mods, raceCount: 0, purchasedMods: initPurchasedMods(), engineHealth: 100 };
+  if (car.aspiration === 'Turbo') entry.turboHealth = 100;
+  game.ownedCars.push(entry);
   if (!game.activeCarId) game.activeCarId = carId;
   saveGame();
   renderAll();
 }
 
 function sellCar(carId) {
+  if (!confirm('Tem certeza que deseja vender este carro?')) return;
   const owned = getOwnedCar(carId);
   if (!owned) return;
   const car = getCarById(carId);
@@ -257,7 +273,7 @@ function selectCar(carId) {
 
 function initPurchasedMods() {
   const p = {};
-  for (const cat of Object.keys(MODS)) {
+  for (const cat of MODS_ORDER) {
     p[MODS[cat].items[0].id] = true;
   }
   return p;
@@ -270,13 +286,31 @@ function installMod(carId, category, modId) {
   const mod = MODS[category].items.find(m => m.id === modId);
   if (!mod) return null;
   if (!meetsRequirement(owned, mod.requires)) return null;
+  if (mod.requiresAspiration) {
+    const car = getCarById(carId);
+    if (!car || car.aspiration !== mod.requiresAspiration) return null;
+  }
+  if (mod.requiresECU && !hasPiggyback(owned)) return null;
+  if (mod.requiresECU && mod.requiresECU === true && !hasPiggyback(owned)) return null;
   if (!owned.purchasedMods) owned.purchasedMods = initPurchasedMods();
   if (!owned.purchasedMods[modId]) {
     if (game.money < mod.cost) return null;
     game.money -= mod.cost;
     owned.purchasedMods[modId] = true;
   }
+  const oldModId = owned.mods[category];
   owned.mods[category] = modId;
+
+  // Initialize boostLevel when turbo is installed
+  if (mod.isTurbo) {
+    if (owned.boostLevel == null) owned.boostLevel = mod.turboBar || 0;
+    if (owned.turboHealth == null) owned.turboHealth = 100;
+    // Clamp boostLevel when switching to a lower-rated turbo
+    if (oldModId && oldModId !== modId) {
+      owned.boostLevel = Math.min(owned.boostLevel, mod.turboBar || 0);
+    }
+  }
+
   saveGame();
   renderAll();
   return true;

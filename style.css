@@ -99,7 +99,6 @@ nav button.active{color:#fff;background:linear-gradient(135deg,#ff6b35,#e65100);
   nav button{font-size:11px;padding:8px 4px}
   .car-grid,.shop-grid{grid-template-columns:1fr}
 }
-
 .dev-input{width:100%;padding:6px;border-radius:6px;border:1px solid #2a2a4a;background:#0a0a12;color:#fff;font-size:14px;outline:none;margin-top:2px;text-align:center}
 .dev-input:focus{border-color:#ff6b35}
 

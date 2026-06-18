@@ -1,0 +1,203 @@
+Todos os Upgrades da Oficina:
+    + Motor:
+        - Cabeçote:
+            - Retrabalho de Dutos:
+                - Duto polido:
+                    +30hp
+                - Duto refeito:
+                    +100hp
+                - Lump Port:
+                    +150hp
+                    +500rpm
+            - Comandos:
+                - Comando de rua:
+                    +25hp
+                    +1000rpm
+                - Comando Esportivo:
+                    +50hp
+                    +1500rpm
+                - Comando de Corrida:
+                    +150hp
+                    +2000rpm
+        - Cilindros:
+            - Pistôes:
+                - Pistão Forjado:
+                    +15% de Resistencia
+                    +20hp
+                - Pistão com Dome (Aspirado):
+                    Caso aspirado +50hp
+                    Caso Turbo -20hp
+                - Pistão Distaxado (Turbo):
+                    Caso Turbo +50hp
+                    Caso Aspirado -20hp
+            - Bielas:
+                - Biela Forjada:
+                    +20% de Resistencia
+                    +10hp
+                - Biela Leve:
+                    +5% de Resistencia
+                    +30hp
+                - Biela de Titanio:
+                    +40% de Resistencia
+                    +50hp
+            - Stroker:
+                - Under Stroke:
+                    +30hp
+                    +1500rpm
+                - Over Stroke:
+                    +100hp
+                    -1000rpm
+            - Emcamisamento:
+                - Camisa de rua:
+                    +15% de Resistencia
+                - Camisa Esportiva:
+                    +30% de Resistencia
+                - Camisa de Corrida:
+                    +50% de Resistencia
+                    (necessario Under Stroke)  
+            - Bloco:
+                - Bloco Forjado:
+                    +5% de Resistencia
+                - Bloco Billet:
+                    +35% de Resistencia
+                - Bloco Cimentado:
+                    +50% de Resistencia
+        - Carter:
+            - Bomba de Oleo:
+                - Bomba Retrabalhada:
+                    +500rpm
+                    +2% de Resistencia
+                - Bomba High Volume:
+                    +1000rpm
+                    +5% de Resistencia
+            - Virabrequim:
+                - Balanceamento:
+                    +10hp
+                - Vira Forjado:
+                    +20hp 
+                    +15% de Resistencia
+                - Vira Billet:
+                    +40hp
+                    +40% de Resistencia
+    
+    + Perifericos:
+        - Indução:
+            - Cold Air Intake:
+                +10hp
+            - ITB: (Quando o carro for Aspirado)
+                +40hp
+            - Turbina .40:
+                Pressão até 1 bar
+                Apartir de 2000rpm
+                -2% de Handling
+            - Turbina .50:
+                Pressão até 2 bar
+                Apartir de 4500rpm
+                -5% de Handling
+            - Intercooler:
+                +5% de Resistencia
+                (Faz com que cada Bar seja 200% da potencia Aspirada
+                Caso não tenha Intercooler faça com que cada bar seja 150% da potencia Aspirada)
+        - Velas:
+            - Gap de Vela:
+                +5hp
+            - Vela Esportiva:
+                +10hp
+            - Vela de Iridium:
+                +15hp
+        - Bicos:
+            - Bico 50LB/HR:
+                Até 0,5 Bar
+            - Bico 80LB/HR:
+                Até 1 Bar
+            - Bico 120LB/HR:
+                Até 2 Bar
+        - Escapamento:
+            - Cat-Back (3"):
+                +10hp
+            - Down-Pipe (3,5"):
+                +25hp
+            - Escape Full (4"):
+                +50hp
+        - Central (ECU):
+            - Flash Tune (ECUtek):
+                Desbloquea o Limite de Velocidade
+            - PiggyBack (Power FT):
+                Aumenta em 0,5 Bar a Pressão de turbo
+            - Standalone (FT 600):
+                Desbloquea as modificações de Tuning + ajuste de boost
+        - Tuning:
+            - Mapa Conservador:
+                +10% de Handling
+                +2% de Resistencia
+                +20hp (Caso Aspirado)
+                +0,5 Bar (Caso Turbo)
+            - Mapa Pista:
+                +20% de Handling
+                -3% de Resistencia
+                +35hp (Caso Aspirado)
+                +1 Bar (Caso Turbo)
+            - Mapa Kamikase:
+                +50% de Handling
+                -10% de Resistencia
+                +70hp (Caso Aspirado)
+                +2 Bar (Caso Turbo)
+                Função Boost by Gear
+        - Transmissão:
+            - Short Shifter:
+                +2% de Handling
+                -0,25s de troca de marcha
+            - Flat Shift:
+                +3% de Handling
+                0,0s de troca de marcha
+                (necessario PiggyBack)
+            - Sequencial Hollinger:
+                +10% de Handling
+                0,05s de troca de marcha
+                (necessario PiggyBack)
+        - Suspenção:
+            - Mola Cortada:
+                +5% de Handling
+            - Mola Esportiva:
+                +10% de Handling
+            - Coilovers KW
+                +20% de Handling
+        - Pneus:
+            - Pneu Esportivo:
+                +5% de Handling
+            - Pneu R888:
+                +15% de Handling
+            - Hoosier Slick:
+                +30% de Handling
+            (Todas usam visuais de roda originais)
+        - Redução de Peso:
+            - Interior Leve:
+                +5% de Handling
+                -100kg
+            - Painel de Carbono:
+                +10% de Handling
+                -250kg
+            - Peças de Fibra:
+                +15% de Handling
+                -450kg
+        - Freios:
+            - Pastilhas Esportivas:
+                +5% de Handling
+            - Big Brake Kit (6 Pistões):
+                +10% de Handling
+            - Carbo-Ceramica:
+                +20% de Handling
+
+Observações:
+- Calculo de potencia do turbo: a cada Bar de pressão a potencia é multiplicado por 2 com Intercooler, caso sem Intercooler multiplicar por 1,5
+- Factory Turbo (Marea, BMW, Jetta, Golf): HP base já inclui 0.8 Bar de turbo; boost extra acima disso adiciona potencia
+- NA convertido: todo HP do turbo é adicional
+- Resistencia efetiva = resistenciaBase - pressaoBAR * taxaPenalidade
+  Factory Turbo: penalidade 10x a partir de 1.0 Bar
+  NA convertido: penalidade 20x a partir de 0.5 Bar
+- Se resistencia efetiva <= 0, o motor sofre dano durante a corrida:
+  Factory Turbo: threshold 1.0 Bar, fator 1
+  NA convertido: threshold 0.5 Bar, fator 2
+- Dano a turbina: quando pressao > turboBar da turbina, dano = max(1, excesso * 5) a cada 30 frames
+- Saude da turbina: visivel na aba Revisao. Reparo: custo = precoMod / 250 por ponto. Novo turbo: preco total do mod.
+- Ajuste de boost: slider na oficina para carros com turbo (requer Standalone ECU)

@@ -51,17 +51,7 @@ Clique no **nome do piloto** no cabeçalho para trocar de carreira a qualquer mo
 
 ### Câmbio e RPM
 
-O jogo simula um câmbio manual de **6 marchas** com relações reais:
-
-| Marcha | Relação |
-|--------|---------|
-| 1ª     | 3.8:1   |
-| 2ª     | 2.5:1   |
-| 3ª     | 1.7:1   |
-| 4ª     | 1.25:1  |
-| 5ª     | 0.95:1  |
-| 6ª     | 0.75:1  |
-| Final  | 3.2:1   |
+O jogo simula um câmbio manual de **6 marchas** com relações reais (cada carro tem as suas).
 
 - **RPM**: calculado de `velocidade × relação da marcha × diferencial × 1200`
 - **IDLE**: 900 RPM (mínimo)
@@ -69,9 +59,7 @@ O jogo simula um câmbio manual de **6 marchas** com relações reais:
 - **LIMITER**: 8.000 RPM (RPM máximo, sem auto-shift)
 - **Shift ótimo**: 6.400 RPM (bônus de 0,02 no shift bonus)
 
-Troque de marcha manualmente com **Espaço / ↑ / W**. Se deixar o RPM passar da REDLINE, você perde potência. O LIMITER (8.000 RPM) é o máximo que o motor atinge — você precisa trocar antes.
-
-O oponente troca automaticamente no shift ótimo com pequena variação aleatória.
+Troque de marcha manualmente com **Espaço / ↑ / W**. Se deixar o RPM passar da REDLINE, você perde potência. O LIMITER (8.000 RPM) é o máximo que o motor atinge — você precisa trocar antes. O oponente troca automaticamente no shift ótimo com pequena variação aleatória.
 
 ### Display da Corrida
 
@@ -82,32 +70,103 @@ Durante a corrida você vê:
 - **Velocidade**: em km/h à esquerda do conta-giros
 - **⚡ TROQUE!**: pisca perto da redline
 - **⚠️ REDLINE!**: quando no vermelho extremo
-- **Barra de progresso**: sua posição (laranja) vs oponente (azul)
+- **Barra de progresso**: sua posição (laranja) vs oponente (azul), com labels "VOCÊ" e "ADV" seguindo as posições
 
 ## Modificações
 
-11 categorias de modificações disponíveis na **OFICINA**:
+20 categorias em 2 grupos disponíveis na **OFICINA**:
 
+### Grupo Motor
 | Categoria | Itens | Efeitos |
 |-----------|-------|---------|
-| Motor | Stage 1-3, Built | +hp |
-| Indução Forçada | Intake, Turbo, Supercharger, Big Turbo | +hp (big turbo/twin: -handling) |
-| Escapamento | Cat-back, Turbo-back, Headers | +hp |
-| Central (ECU) | Flash, Piggyback, Standalone | +hp, +rpm bonus (requer motor stage 1+) |
-| Suspensão | Molas, Coilovers, Air | +handling +visual |
-| Rodas & Pneus | Ligas, Forjadas, Slicks | +handling +visual |
-| Redução de Peso | Stage 1-3 | -weight +handling |
-| Nitro (NOS) | 50hp, 100hp, 200hp | +hp (200hp: -handling) |
-| Transmissão | Short Shifter, Flat Shift, Sequencial | +handling, -shift delay (sequencial: gearMult 0.95) |
-| Freios | Esportivos, Big Brake, Carbono-Cerâmica | +handling |
-| Tuning | Basic, Advanced, Boost by Gear | +hp, +handling (requer ECU Standalone) |
+| Cabeçote > Dutos | Polido, Refeito, Lump Port | +hp, +rpm |
+| Cabeçote > Comandos | Rua, Esportivo, Corrida | +hp, +rpm |
+| Cilindros > Pistões | Forjado, Dome, Distaxado | +hp, +resistência |
+| Cilindros > Bielas | Forjada, Leve, Titânio | +hp, +resistência |
+| Cilindros > Stroker | Under/Over Stroke | +hp, +/-rpm |
+| Cilindros > Camisas | Rua, Esportiva, Corrida | +resistência (requer Under Stroke) |
+| Cilindros > Bloco | Forjado, Billet, Cimentado | +resistência |
+| Carter > Bomba | Retrabalhada, High Volume | +rpm, +resistência |
+| Carter > Virabrequim | Balanceado, Forjado, Billet | +hp, +resistência |
 
-As modificações são representadas **visualmente** no sprite do carro (aerofólio, escape, rebaixamento, body kit, cilindro de NOS, rodas, pinças de freio).
+### Grupo Periféricos
+| Categoria | Itens | Efeitos |
+|-----------|-------|---------|
+| Indução | Cold Air, ITB, Turbina .40/.50, Intercooler | +hp, boost (turbo), intercooler: 2× pressão |
+| Velas | Gap, Esportiva, Iridium | +hp |
+| Bicos | 50LB, 80LB, 120LB | +max BAR turbo |
+| Escapamento | Cat-back, Down-pipe, Full | +hp |
+| ECU | Flash, Piggyback, Standalone | Flash: libera final, Piggy: +0.5BAR, Standalone: libera Tuning + ajuste de boost |
+| Tuning | Conservador, Pista, Kamikase | +hp, +handling, +boost (requer ECU Standalone) |
+| Transmissão | Short, Flat, Sequencial | +/-handling, shift delay (s) | Flat/Sequencial: requer PiggyBack |
+| Suspensão | Cortada, Esportiva, Coilovers | +handling |
+| Pneus | Esportivo, R888, Hoosier | +handling (todas usam visuais de roda originais) |
+| Redução de Peso | Interior, Carbono, Fibra | +handling, -peso |
+| Freios | Pastilha, BBK, Carbo-Cerâmica | +handling |
+
+## Sistema de Turbo
+
+### Pressão (BAR)
+- **Base**: valor definido pelo mod turbo ou 0.8 BAR para turbos originais
+- **Ajustável**: slider na oficina para carros com indução forçada (requer Standalone ECU)
+- **Bônus**: PiggyBack +0.5BAR, Mapas de Tuning adicionam BAR conforme o nível
+- **Intercooler**: multiplica pressão total por 2× (com) / 1.5× (sem)
+- **Limite**: máximo BAR limitado pelos bicos injetores
+
+### Resistência do Motor
+- Somada de diversos mods (pistões, bielas, camisas, bloco, bomba, vira, intercooler, mapa)
+- Resistência efetiva = `resistênciaBase - pressãoBAR × taxaPenalidade`
+  - **Factory Turbo**: penalidade = 10× pressão (acima de 1.0 BAR)
+  - **NA convertido**: penalidade = 20× pressão (acima de 0.5 BAR)
+- Se a resistência efetiva ficar negativa (exibida em vermelho), o motor começa a tomar dano
+
+### Dano ao Motor
+- Ocorre **durante a corrida** (a cada 30 frames) quando a pressão excede o limiar
+- **Factory Turbo**: limiar 1.0 BAR, fator de dano 1
+- **NA convertido**: limiar 0.5 BAR, fator de dano 2
+- Dano = `(pressão - limiar) × (HP / 100) × fator`
+- Não ocorre ao instalar modificações (apenas durante corridas)
+
+### Saúde da Turbina
+- **Factory Turbo**: inicia com 100% de saúde ao comprar o carro
+- **Aftermarket**: inicia com 100% ao instalar o mod
+- **Dano**: ocorre durante a corrida (a cada 30 frames) quando a pressão excede o `turboBar` da turbina
+  - Dano = `max(1, (pressão - turboBar) × 5)` por tick
+- **Visualização**: barra de saúde na aba **Revisão** da oficina
+- **Reparo**: `custoPorPonto = preçoDoMod / 250`, cura pontos de saúde
+- **Substituição**: custa o preço total do mod de turbo
+
+### Turbo Original vs Aftermarket
+- **Factory Turbo** (Marea, BMW 320i, Jetta TSI, Golf GTI):
+  - Turbo virtual com `turboBar = 0.8` e `custo = 5000`
+  - HP de fábrica já inclui contribuição do turbo a 0.8 BAR; boost acima disso adiciona potência extra
+- **Aftermarket** (Turbina .40 / .50):
+  - Instalável em qualquer carro (respeitando aspiração)
+  - Preço e turboBar próprios
+
+### Shift Delays
+| Câmbio | Delay (s) | Requisito |
+|--------|-----------|-----------|
+| Stock | 0.5s | — |
+| Short Shifter | 0.25s | — |
+| Flat Shift | 0.0s | PiggyBack |
+| Sequencial | 0.05s | PiggyBack |
+
+### Requisitos em Cadeia
+- **Under Stroke** → libera Camisas
+- **Pistão Dome** → só funciona em aspirado (fornece +50HP NA)
+- **Pistão Distaxado** → só funciona em turbo (fornece +50HP turbo)
+- **ITB** (indução) → só funciona em aspirado
+- **ECU Standalone** → libera todos os mods de Tuning + ajuste de boost
+- **PiggyBack ECU** → libera Flat Shift e Sequencial
+- **ECU Flash** → libera velocidade máxima do carro
+
+Modificações bloqueadas mostram "requer X" no nome e no tooltip, explicando qual mod está faltando.
 
 ## Economia
 
 - Começa com $15.000 e um Chevette SL
-- Vender carro rende **60%** do valor original + **50%** do valor das modificações + bônus por corridas realizadas
+- Vender carro rende **60%** do valor original + **50%** do valor das modificações + bônus por corridas realizadas (com confirmação antes de vender)
 - Cada corrida paga prêmio fixo
 - Modificações mais caras dão mais potência
 - Compre carros melhores para corridas mais difíceis
@@ -120,3 +179,5 @@ As modificações são representadas **visualmente** no sprite do carro (aerofó
 4. Na largada, espere o "GO!" e aperte espaço imediatamente
 5. Balance hp e handling — carros muito potentes sem suspensão perdem nas curvas
 6. O **Chevette SL** inicial é leve e responde bem a modificações
+7. Monitore a saúde da turbina na aba **Revisão** — boost alto demais danifica a turbina
+8. Use **Standalone ECU** para ajustar o boost finamente pelo slider

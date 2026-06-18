@@ -38,7 +38,7 @@ function startRace(raceId) {
   raceState.shiftCooldown = 0;
   raceState.shiftPenalty = 0;
   raceState.oppShiftPenalty = 0;
-  raceState.shiftDelay = getShiftDelay(car);
+  raceState.shiftDelay = getShiftDelay(car) * 60;
   raceState.missedShift = false;
   raceState.wheelAngle = 0;
   raceState.wheelAnglePowered = 0;
@@ -49,16 +49,24 @@ function startRace(raceId) {
   raceState.playerFinishSpeed = 0;
   raceState.opponentFinishSpeed = 0;
   raceState.engineHealth = 100;
+  raceState.turboHealth = null;
   raceState.smokeParticles = [];
+  raceState.turboSmokeTimer = 0;
   raceState.tireMarks = [];
   raceState.finishTimer = null;
+  raceState.engineDmgTimer = 0;
+  raceState.launchApplied = false;
+  raceState.countdownTimer = null;
   raceState.raceStartTime = 0;
   raceState.playerTime = null;
   raceState.opponentTime = null;
 
   const owned = getOwnedCar(car.id);
   raceState.engineHealth = (owned && owned.engineHealth) || 100;
-  const ecuUnlocked = owned && owned.mods && owned.mods['ecu'] !== 'ecu_stock';
+  raceState.turboHealth = owned && owned.turboHealth != null ? owned.turboHealth : null;
+  const ecuModId = owned && owned.mods && owned.mods.perifericos_ecu;
+  const ecuMod = ecuModId ? MODS.perifericos_ecu.items.find(m => m.id === ecuModId) : null;
+  const ecuUnlocked = ecuMod && ecuMod.unlocksSpeed;
   raceState.playerMaxSpeed = calcMaxSpeed(stats.hp, ecuUnlocked);
   raceState.opponentMaxSpeed = calcMaxSpeed(opponent.hp, false);
   raceState.playerMaxSpeed = Math.max(0.4, Math.min(raceState.playerMaxSpeed, 2.50));
@@ -83,32 +91,32 @@ function runCountdown() {
     el.className = 'race-status flash';
     raceState.countdown--;
     drawRace();
-    setTimeout(runCountdown, 800);
+    raceState.countdownTimer = setTimeout(runCountdown, 800);
   } else {
+    const car = getActiveCar();
+    const limits = car ? getCarRpmLimits(car) : { redline: 6800, maxRpm: 8000 };
     raceState.started = true;
-    document.getElementById('raceStatus').textContent = '';
-    document.getElementById('raceStatus').className = 'race-status';
     raceState.countdown = -1;
     raceState.reactionHit = false;
     raceState.reactBonus = 1.0;
     raceState.playerGear = 0;
-    raceState.playerRPM = IDLE_RPM;
-    raceState.playerSpeed = 0;
+    raceState.playerRPM = limits.redline;
+    const gd0 = getGearData(car);
+    raceState.playerSpeed = limits.redline / (gd0.ratios[0] * gd0.finalDrive * 1200);
     drawRace();
-    setTimeout(() => {
-      document.getElementById('raceStatus').textContent = '⚡ PRESSIONE ESPAÇO / ↑ / W PARA LARGAR!';
-      document.getElementById('raceStatus').className = 'race-status flash';
-      document.getElementById('raceCanvas').classList.add('active');
-    }, 300);
-    setTimeout(() => {
+    document.getElementById('raceStatus').textContent = '⚡ PRESSIONE ESPAÇO / ↑ / W PARA LARGAR!';
+    document.getElementById('raceStatus').className = 'race-status flash';
+    document.getElementById('raceCanvas').classList.add('active');
+    raceState.countdownTimer = setTimeout(() => {
       if (!raceState.reactionHit && raceState.active) {
         raceState.reactionHit = true;
         raceState.reactBonus = 0.8;
+        raceState.launchApplied = false;
         document.getElementById('raceStatus').textContent = 'LARGADA ATRASADA! -20% potência!';
         document.getElementById('raceStatus').className = 'race-status';
         setTimeout(() => {
           if (raceState.active) {
-            document.getElementById('raceStatus').textContent = '🏁 CORRENDO...';
+            document.getElementById('raceStatus').textContent = '🏁 CORRENDO... TROQUE AS MARCHAS!';
             document.getElementById('raceStatus').className = 'race-status';
             runRace();
           }
@@ -116,6 +124,33 @@ function runCountdown() {
       }
     }, 1200);
   }
+}
+
+function doLaunch() {
+  if (raceState.reactionHit || !raceState.active) return;
+  const car = getActiveCar();
+  if (!car) return;
+  const limits = getCarRpmLimits(car);
+  raceState.reactionHit = true;
+  raceState.reactBonus = 1.0;
+  raceState.launchApplied = false;
+  raceState.playerGear = 0;
+  raceState.playerRPM = limits.redline;
+  const gd = getGearData(car);
+  raceState.playerSpeed = limits.redline / (gd.ratios[0] * gd.finalDrive * 1200);
+  if (raceState.countdownTimer) {
+    clearTimeout(raceState.countdownTimer);
+    raceState.countdownTimer = null;
+  }
+  document.getElementById('raceStatus').textContent = '⚡ LARGOU!';
+  document.getElementById('raceStatus').className = 'race-status';
+  setTimeout(() => {
+    if (raceState.active) {
+      document.getElementById('raceStatus').textContent = '🏁 CORRENDO... TROQUE AS MARCHAS!';
+      document.getElementById('raceStatus').className = 'race-status';
+      runRace();
+    }
+  }, 200);
 }
 
 function runRace() {
@@ -129,7 +164,9 @@ function runRace() {
   if (raceState.shiftCooldown > 0) raceState.shiftCooldown--;
   if (raceState.shiftPenalty > 0) raceState.shiftPenalty--;
   if (raceState.oppShiftPenalty > 0) raceState.oppShiftPenalty--;
-  if (raceState.shiftPenalty > 0 && raceState.shiftTargetRPM !== undefined) {
+  if (!raceState.launchApplied) {
+    raceState.launchApplied = true;
+  } else if (raceState.shiftPenalty > 0 && raceState.shiftTargetRPM !== undefined) {
     const progress = 1 - raceState.shiftPenalty / raceState.shiftDelay;
     raceState.playerRPM = raceState.shiftStartRPM + (raceState.shiftTargetRPM - raceState.shiftStartRPM) * progress;
   } else {
@@ -140,7 +177,7 @@ function runRace() {
   let playerGrip = owned ? getTraction(car, owned) : 0.5;
 
   // BBG: per-gear grip boost elimina patinação
-  if (owned && owned.mods && owned.mods.tuning === 'tune_bbg') {
+  if (owned && owned.mods && owned.mods.perifericos_bbg && owned.mods.perifericos_bbg !== 'bbg_stock') {
     const maxGear = (car.gears || GEAR_RATIOS).length - 1;
     const bbgGrip = 0.6 + 0.4 * (1 - raceState.playerGear / Math.max(1, maxGear));
     playerGrip *= (1 + bbgGrip);
@@ -150,7 +187,7 @@ function runRace() {
 
   const limits = getCarRpmLimits(car);
   const accelRPM = Math.min(raceState.playerRPM, limits.maxRpm);
-  const playerResult = calcAccel(accelRPM, raceState.playerGear, stats.torque, stats.weight, car, playerGrip);
+  const playerResult = calcAccel(accelRPM, raceState.playerGear, stats.torque, stats.weight, car, playerGrip, owned);
   let playerAccel = playerResult.accel * raceState.reactBonus;
   raceState.playerWheelspin = playerResult.wheelspin;
 
@@ -209,6 +246,40 @@ function runRace() {
 
   raceState.playerPos += raceState.playerSpeed;
   raceState.opponentPos += raceState.opponentSpeed * (0.94 + Math.random() * 0.06);
+
+  // Continuous engine damage from boost during race
+  if (owned && raceState.engineHealth > 0) {
+    const pressure = getTurboPressure(owned, car);
+    if (pressure > 0) {
+      raceState.engineDmgTimer++;
+      if (raceState.engineDmgTimer >= 30) {
+        raceState.engineDmgTimer = 0;
+        const resistance = getEffectiveResistance(owned, car);
+        const damage = calcEngineDamage(pressure, resistance, owned, raceState.engineHealth, car);
+        if (damage > 0) {
+          raceState.engineHealth = Math.max(0, raceState.engineHealth - damage);
+        }
+      }
+    }
+  }
+
+  // Turbo damage from overboost during race
+  if (owned && raceState.turboHealth != null) {
+    const turboMod = getTurboMod(owned) || getTurboSource(owned, car);
+    if (turboMod) {
+      const pressure = getTurboPressure(owned, car);
+      if (pressure > turboMod.turboBar) {
+        raceState.turboDmgTimer = (raceState.turboDmgTimer || 0) + 1;
+        if (raceState.turboDmgTimer >= 30) {
+          raceState.turboDmgTimer = 0;
+          const tDmg = calcTurboDamage(pressure, turboMod);
+          if (tDmg > 0) {
+            raceState.turboHealth = Math.max(0, (raceState.turboHealth || 100) - tDmg);
+          }
+        }
+      }
+    }
+  }
 
   const playerSpinFactor = 1 + raceState.playerWheelspin * 3;
   const oppSpinFactor = 1 + raceState.oppWheelspin * 3;
@@ -326,6 +397,7 @@ function finishRace() {
   if (car) {
     const ownedCar = getOwnedCar(car.id);
     if (ownedCar) ownedCar.engineHealth = raceState.engineHealth;
+    if (ownedCar && raceState.turboHealth != null) ownedCar.turboHealth = raceState.turboHealth;
   }
   saveGame();
 }
@@ -353,7 +425,7 @@ function drawCheckeredLine(ctx, x, y, stripW, h) {
   }
 }
 
-function spawnSmoke(worldX, worldY, speed, intensity) {
+function spawnSmoke(worldX, worldY, speed, intensity, type) {
   if (raceState.smokeParticles.length > 200) return;
   const count = 1 + Math.floor(Math.random() * 3);
   for (let i = 0; i < count; i++) {
@@ -366,7 +438,8 @@ function spawnSmoke(worldX, worldY, speed, intensity) {
       maxLife: 65,
       size: 2 + Math.random() * 3,
       maxSize: 5 + intensity * 6 + Math.random() * 4,
-      opacity: 0.25 + intensity * 0.3 + Math.random() * 0.15
+      opacity: 0.25 + intensity * 0.3 + Math.random() * 0.15,
+      type: type || 'tire'
     });
   }
 }
@@ -404,7 +477,7 @@ function drawSmoke(ctx) {
     const size = Math.min(p.maxSize, p.size + age * 7);
     const opacity = Math.max(0, p.opacity * (1 - age * 0.65));
 
-    ctx.fillStyle = `rgba(180,180,180,${opacity})`;
+    ctx.fillStyle = p.type === 'turbo' ? `rgba(255,255,255,${opacity})` : `rgba(180,180,180,${opacity})`;
     ctx.beginPath(); ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
     ctx.fill();
   }
@@ -566,9 +639,11 @@ function drawRace() {
 
     ctx.fillStyle = '#ff6b35';
     ctx.font = 'bold 10px sans-serif';
-    ctx.fillText(`VOCÊ`, progX + 5, progY - 2);
+    const voceLabelX = progX + 2 + (progW - 4) * pPct;
+    ctx.fillText(`VOCÊ`, Math.max(progX + 2, voceLabelX - 20), progY - 2);
     ctx.fillStyle = '#4fc3f7';
-    ctx.fillText(`ADV`, W - progX - 55, progY - 2);
+    const advLabelX = progX + 2 + (progW - 4) * oPct;
+    ctx.fillText(`ADV`, Math.min(Math.max(progX + 2, advLabelX - 18), W - progX - 55), progY - 2);
   }
 
   drawTireMarks(ctx);
@@ -625,6 +700,16 @@ function drawRace() {
     const pFrontAngle = dt === 'FWD' || dt === 'AWD' ? pwPower : pwBase;
     const pRearAngle = dt === 'RWD' || dt === 'AWD' ? pwPower : pwBase;
     drawDetailedCar(ctx, carScreenX, py, carW, carH, car.color, modVis.rimType, modVis, car.id, pFrontAngle, pRearAngle);
+    // White smoke from broken turbo
+    if (owned && raceState.turboHealth != null && raceState.turboHealth <= 0) {
+      raceState.turboSmokeTimer++;
+      if (raceState.turboSmokeTimer % 3 === 0) {
+        const speed = raceState.playerSpeed;
+        const sx = carScreenX - 10;
+        const sy = py + carH * 0.55 + (Math.random() - 0.5) * 10;
+        spawnSmoke(sx, sy, speed, 0.8, 'turbo');
+      }
+    }
     if (raceState.playerWheelspin > 0.02) {
       const wp = getWheelPos(car.id);
       const axles = dt === 'AWD' ? [wp.rx / 100, wp.fx / 100] : dt === 'FWD' ? [wp.fx / 100] : [wp.rx / 100];
@@ -732,7 +817,7 @@ function drawRace() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`${raceState.playerGear + 1}ª`, cx + (dp.gearX || 0), cy + 1 + (dp.gearY || 0));
-    if (owned && owned.mods && owned.mods.tuning === 'tune_bbg') {
+    if (owned && owned.mods && owned.mods.perifericos_bbg && owned.mods.perifericos_bbg !== 'bbg_stock') {
       ctx.fillStyle = '#ff6b35';
       ctx.font = 'bold 9px monospace';
       ctx.fillText('BBG', cx + (dp.gearX || 0), cy + 22 + (dp.gearY || 0));
@@ -751,35 +836,30 @@ function drawRace() {
     ctx.textAlign = 'left';
 
     // === BOOST GAUGE (Circular, estilo competição) ===
-    const inductionMod = owned && owned.mods ? owned.mods['induction'] : 'ind_stock';
-    const hasForcedInduction = car.aspiration === 'Turbo' || ['ind_single_turbo','ind_twin_turbo','ind_super','ind_big_turbo'].includes(inductionMod);
+    const inductionModId = owned && owned.mods ? owned.mods['perifericos_inducao'] : 'ind_stock';
+    const inductionMod = MODS.perifericos_inducao.items.find(m => m.id === inductionModId);
+    const hasForcedInduction = car.aspiration === 'Turbo' || (inductionMod && inductionMod.isTurbo);
     if (hasForcedInduction) {
-      const isSuper = inductionMod === 'ind_super';
-      const peakBoostPsi = car.aspiration === 'Turbo'
-        ? (car.id === 'golf_gti' ? 15 : car.id === 'bmw_320i' ? 14 : 12)
-        : (inductionMod === 'ind_big_turbo' ? 25 : inductionMod === 'ind_twin_turbo' ? 15 : inductionMod === 'ind_single_turbo' ? 10 : 8);
-      const peakBoostBar = peakBoostPsi / 14.5;
-      const spoolStart = isSuper ? 900 : 1500;
-      const spoolRange = isSuper ? 1500 : 2500;
-      let boostPsi = 0;
       const rpm = raceState.playerRPM;
-      if (rpm > spoolStart) {
-        const spool = Math.min(1, (rpm - spoolStart) / spoolRange);
-        const drop = Math.max(0.75, 1 - Math.max(0, rpm - 6500) / 1500 * 0.25);
-        boostPsi = peakBoostPsi * spool * drop;
-      }
+      const maxBoostBar = getTurboPressure(owned, car) || (car.aspiration === 'Turbo' ? 0.8 : 0.5);
+      let boostBar = maxBoostBar * getTurboSpoolFactor(rpm, owned, car);
+      // Drop at very high RPM
+      const drop = Math.max(0.75, 1 - Math.max(0, rpm - 6500) / 1500 * 0.25);
+      boostBar *= drop;
       // BBG: boost aumenta por marcha (visível no gauge)
-      if (owned && owned.mods && owned.mods.tuning === 'tune_bbg') {
+      const bbgModId = owned && owned.mods ? owned.mods.perifericos_bbg : null;
+      const bbgMod = bbgModId ? MODS.perifericos_bbg.items.find(m => m.id === bbgModId) : null;
+      if (bbgMod && bbgMod.bbgMaxBar > 0) {
         const maxGearBBG = (car.gears || GEAR_RATIOS).length - 1;
-        const bbgBoostLimit = 0.3 + 0.7 * (raceState.playerGear / Math.max(1, maxGearBBG));
-        boostPsi *= bbgBoostLimit;
+        const bbgBoostFactor = 0.3 + 0.7 * (raceState.playerGear / Math.max(1, maxGearBBG));
+        const maxAllowed = bbgMod.bbgMaxBar * bbgBoostFactor;
+        boostBar = Math.min(boostBar, maxAllowed);
       }
-      const boostBar = boostPsi / 14.5;
       const bCx = cx + tachR + 50 + (dp.boostX || 0);
       const bCy = cy + (dp.boostY || 0);
       const bR = 42;
       const step = 0.5;
-      const maxGauge = Math.ceil(peakBoostBar / step) * step + step;
+      const maxGauge = Math.max(1.0, Math.ceil(maxBoostBar / step) * step + step);
       const bStart = Math.PI * 0.75;
       const bSweep = Math.PI * 1.5;
       const boostPct = Math.min(1, boostBar / maxGauge);
@@ -852,7 +932,7 @@ function drawRace() {
       ctx.fillStyle = '#888';
       ctx.font = '7px monospace';
       ctx.fillText('BAR', bCx + (dp.psiX || 0), bCy - bR + 36 + (dp.psiY || 0));
-      if (owned && owned.mods && owned.mods.tuning === 'tune_bbg') {
+    if (owned && owned.mods && owned.mods.perifericos_bbg && owned.mods.perifericos_bbg !== 'bbg_stock') {
         ctx.fillStyle = '#ff6b35';
         ctx.font = 'bold 7px monospace';
         ctx.fillText('BBG ' + (raceState.playerGear + 1) + 'ª', bCx + (dp.psiX || 0), bCy - bR + 50 + (dp.psiY || 0));
